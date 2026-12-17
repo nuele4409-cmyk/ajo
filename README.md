@@ -1,56 +1,59 @@
-# Welcome to your Expo app 👋
+# Ajo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A tracker for the organiser of an ajo (esusu): a rotating savings group where everyone pays in each round and one member collects the pot.
 
-## Get started
+The app only keeps the record. It never moves money. There are no accounts, and everything stays on the phone.
 
-1. Install dependencies
+## What it does
 
-   ```bash
-   npm install
-   ```
+- **Home:** this round's pot, who has paid, who is late, and who collects next.
+- **Groups:** every group with its progress and next payout.
+- **Ledger:** all money in and payouts across groups, day by day, with the amount you are holding.
+- **Group page:** members (owing and paid), payout order, and the group's ledger.
+- **Member page:** status, history, and Call / WhatsApp / Remind.
+- **Record Payment:** a contribution (full, half or any amount; cash, transfer or POS) or a payout, then a success screen with Share receipt and Undo.
+- **Settings:** Appearance (Automatic, Light, Dark), Hide amounts, and Reset sample data.
 
-2. Start the app
+On first launch it loads three sample groups. Office Esusu and Family Ajo are view-only examples.
 
-   ```bash
-   npx expo start
-   ```
+Not built yet: onboarding, creating a group, swap turns, receipt photos, and app lock.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+```bash
+npx expo start
+```
 
-### Other setup steps
+Then open it in Expo Go, an emulator, or a browser (press `w`).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Check it
 
-## Learn more
+```bash
+npx tsc --noEmit
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo lint
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm test
+```
 
-## Join the community
+## How it is built
 
-Join our community of developers creating universal apps.
+- Expo SDK 58, React Native, expo-router (routes in `src/app`)
+- Reanimated springs for motion, expo-linear-gradient, react-native-svg
+- Inter font
+- Data: one JSON document kept in the SQLite-backed `localStorage` from `expo-sqlite`
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Folder | What's in it |
+| --- | --- |
+| `src/domain` | Rounds, dates, money formatting, sample data, and tests |
+| `src/store` | App state and saving |
+| `src/theme` | Colours, type, radii, springs, light and dark |
+| `src/components` | Buttons, cards, rows, sheets, tab bar |

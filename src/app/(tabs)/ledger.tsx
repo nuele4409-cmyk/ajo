@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
+
+import { ChoiceGroup } from '@/components/controls';
+import { LedgerEntry } from '@/components/rows';
+import { Screen } from '@/components/screen';
+import { Card, Divider, Txt } from '@/components/ui';
+import { groupByDay, holding, ledger, memberById } from '@/domain/ajo';
+import { dayHeader } from '@/domain/dates';
+import { methodLabel } from '@/domain/format';
+import { useMoney } from '@/store/hooks';
+import { useStore } from '@/store/store';
+
+type Filter = 'all' | 'in' | 'out';
+
+export default function Ledger() {
+  const { data, today, group } = useStore();
+  const money = useMoney();
+  const [f, setF] = useState<Filter>('all');
+  const h = holding(data);
+  const items = ledger(data).filter((i) => f === 'all' || i.kind === f);
+  const days = groupByDay(items);
+  const live = data.groups.filter((g) => holding(data, [g.id]).held > 0);
+  return (
+    <Screen>
+      <Txt variant="display" style={{ marginTop: 8 }}>Ledger</Txt>
+      <Card glow style={{ gap: 4 }}>
+        <Txt variant="caption" color="textSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
+        <Txt variant="number40" color="textBrand">{money(h.held)}</Txt>
+        <Txt variant="caption" color="textSecondary">{live.map((g) => `${g.name.replace(/ Ajo$/, '')} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
+      </Card>
+      <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All' }, { value: 'in', label: 'Money in' }, { value: 'out', label: 'Payouts' }]} />
+      {days.slice(0, 20).map((d) => (
+        <Animated.View key={d.date} layout={LinearTransition.springify().stiffness(439).damping(42)} style={{ gap: 8 }}>
+          <Txt variant="caption" color="textSecondary">{dayHeader(d.date, today)}</Txt>
+          <Card padded={false} style={{ padding: 4 }}>
+            {d.items.map((it, i) => {
+              const g = group(it.groupId)!;
+              const m = memberById(g, it.memberId);
+              return (
+                <View key={it.id}>
+                  {i > 0 && <Divider />}
+                  <LedgerEntry
+                    direction={it.kind}
+                    title={it.kind === 'in' ? m?.name ?? 'Member' : `Payout to ${m?.name.split(' ')[0]}`}
+                    sub={`${g.name} · ${it.kind === 'in' ? methodLabel[it.payment.method] : `round ${it.round}`}`}
+                    amount={money(it.kind === 'in' ? it.amount : -it.amount, { sign: true })}
+                  />
+                </View>
+              );
+            })}
+          </Card>
+        </Animated.View>
+      ))}
+    </Screen>
+  );
+}

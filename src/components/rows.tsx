@@ -1,0 +1,103 @@
+import { StyleSheet, View } from 'react-native';
+
+import { useTheme } from '@/theme/theme';
+import { Avatar, Icon, Pill, Switch, Tap, Txt } from './ui';
+import type { IconName } from './icons';
+import type { ReactNode } from 'react';
+
+// ---- Member row ----------------------------------------------------------
+
+export function MemberRow({ name, sub, you, right, onPress }: { name: string; sub: string; you?: boolean; right?: ReactNode; onPress?: () => void }) {
+  return (
+    <Tap accessibilityRole="button" disabled={!onPress} onPress={onPress} scaleTo={0.98} style={{ height: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 }}>
+      <Avatar name={name} you={you} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="label" numberOfLines={1}>
+          {you ? `${name} (You)` : name}
+        </Txt>
+        <Txt variant="caption" color="textSecondary" numberOfLines={1}>
+          {sub}
+        </Txt>
+      </View>
+      {right}
+    </Tap>
+  );
+}
+
+// ---- Ledger entry -----------------------------------------------------------
+
+export function LedgerEntry({ title, sub, amount, direction, muted, onPress }: { title: string; sub: string; amount: string; direction: 'in' | 'out' | 'due'; muted?: boolean; onPress?: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Tap accessibilityRole="button" disabled={!onPress} onPress={onPress} scaleTo={0.98} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10 }}>
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: direction === 'out' ? colors.subtle : colors.brandTint, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={direction === 'out' ? 'arrowOut' : 'arrowIn'} size={18} color={direction === 'out' ? 'textPrimary' : 'textBrand'} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="label" numberOfLines={1}>
+          {title}
+        </Txt>
+        <Txt variant="caption" color="textSecondary" numberOfLines={1}>
+          {sub}
+        </Txt>
+      </View>
+      <Txt variant="label" color={muted || direction === 'due' ? 'textSecondary' : direction === 'in' ? 'textBrand' : 'textPrimary'}>
+        {amount}
+      </Txt>
+    </Tap>
+  );
+}
+
+// ---- Payout order row (timeline) -----------------------------------------------
+
+export function PayoutRow({ round, name, sub, state, meta, last, onPress }: { round: number; name: string; sub: string; state: 'done' | 'current' | 'upcoming'; meta: string; last?: boolean; onPress?: () => void }) {
+  const { colors } = useTheme();
+  const marker = state === 'done' ? colors.brand : state === 'current' ? colors.lime : colors.subtle;
+  const markerText = state === 'done' ? 'textOnDark' : state === 'current' ? 'textOnLime' : 'textSecondary';
+  return (
+    <Tap accessibilityRole="button" disabled={!onPress} onPress={onPress} scaleTo={0.98} style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, height: 64, borderRadius: 20 }, state === 'current' && { backgroundColor: colors.brandTint }]}>
+      <View style={{ alignItems: 'center', width: 32 }}>
+        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: marker, alignItems: 'center', justifyContent: 'center' }}>
+          {state === 'done' ? <Icon name="check" size={16} color="textOnDark" /> : <Txt variant="caption" color={markerText}>{round}</Txt>}
+        </View>
+        {!last && <View style={{ position: 'absolute', top: 40, width: 2, height: 26, borderRadius: 1, backgroundColor: state === 'done' ? colors.brand : colors.hairline }} />}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="label" numberOfLines={1}>{name}</Txt>
+        <Txt variant="caption" color="textSecondary" numberOfLines={1}>{sub}</Txt>
+      </View>
+      {state === 'current' ? <Pill label={meta} tone="lime" /> : <Txt variant="caption" color={state === 'done' ? 'textBrand' : 'textSecondary'}>{meta}</Txt>}
+    </Tap>
+  );
+}
+
+// ---- Settings row -------------------------------------------------------------
+
+export function SettingsRow({ icon, label, value, onPress, toggle, onToggle, danger, check }: { icon?: IconName; label: string; value?: string; onPress?: () => void; toggle?: boolean; onToggle?: (v: boolean) => void; danger?: boolean; check?: boolean }) {
+  const { colors } = useTheme();
+  const body = (
+    <>
+      {icon && (
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={20} color={danger ? 'lateText' : 'textPrimary'} bg="subtle" />
+        </View>
+      )}
+      <Txt variant="label" color={danger ? 'lateText' : 'textPrimary'} style={{ flex: 1 }}>{label}</Txt>
+      {value !== undefined && <Txt variant="label" color="textSecondary">{value}</Txt>}
+      {toggle !== undefined && onToggle && <Switch value={toggle} onChange={onToggle} label={label} />}
+      {check && <Icon name="check" size={20} color="textBrand" />}
+      {onPress && toggle === undefined && check === undefined && <Icon name="chevronRight" size={18} color="textTertiary" />}
+    </>
+  );
+  const style = { minHeight: 56, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 14, paddingVertical: 10 };
+  return onPress ? (
+    <Tap accessibilityRole="button" onPress={onPress} scaleTo={0.98} style={style}>{body}</Tap>
+  ) : (
+    <View style={style}>{body}</View>
+  );
+}
+
+export function RowGroup({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return <View style={{ backgroundColor: colors.canvas, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, padding: 4, overflow: 'hidden' }}>{children}</View>;
+}

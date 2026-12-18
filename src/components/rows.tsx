@@ -87,7 +87,7 @@ export function SettingsRow({ icon, label, value, onPress, toggle, onToggle, dan
       )}
       <Txt variant="body" color={danger ? 'lateText' : 'textPrimary'} style={{ flex: 1 }}>{label}</Txt>
       {value !== undefined && <Txt variant="caption" color="textSecondary">{value}</Txt>}
-      {toggle !== undefined && onToggle && <Switch value={toggle} onChange={onToggle} label={label} />}
+      {toggle !== undefined && <Switch value={toggle} onChange={onToggle} label={label} />}
       {check && <Icon name="check" size={20} color="textBrand" />}
       {onPress && toggle === undefined && check === undefined && <Icon name="chevronRight" size={18} color="textTertiary" />}
     </>

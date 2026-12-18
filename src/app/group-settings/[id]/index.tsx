@@ -16,7 +16,7 @@ type Open = 'end' | 'delete' | null;
 
 export default function GroupSettings() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, today, endGroup, deleteGroup } = useStore();
+  const { data, today, endGroup, deleteGroup, setGroupAlerts } = useStore();
   const money = useMoney();
   const [open, setOpen] = useState<Open>(null);
   const g = useHeldGroup(id);
@@ -55,6 +55,11 @@ export default function GroupSettings() {
       <Section title="Members">
         <SettingsRow icon="groups" label="Members" value={String(g.members.length)} onPress={editable ? go('members') : undefined} />
         <SettingsRow icon="swap" label="Swap Turns" value={swappable >= 2 ? `Rounds ${fixed + 1}–${g.order.length}` : 'None left'} onPress={editable && swappable >= 2 ? go('swap') : undefined} />
+      </Section>
+
+      <Section title="Reminders">
+        <SettingsRow icon="bell" label="Remind Late Members" toggle={g.alerts?.late !== false} onToggle={editable ? (v) => setGroupAlerts(g.id, { late: v }) : undefined} />
+        <SettingsRow icon="calendar" label="Payout Day Alert" toggle={g.alerts?.payout !== false} onToggle={editable ? (v) => setGroupAlerts(g.id, { payout: v }) : undefined} />
       </Section>
 
       {editable && (

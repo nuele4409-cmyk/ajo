@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import { lastPaidOutRound } from '@/domain/ajo';
+import { nowKey } from '@/domain/alerts';
 import { todayISO } from '@/domain/dates';
 import { buildGroup, type GroupDraft } from '@/domain/new-group';
 import { sampleData } from '@/domain/sample';
@@ -46,12 +47,19 @@ type Store = {
   /** Remove a group and its payments and payouts. Undo from the toast brings them back. */
   deleteGroup: (id: string) => void;
   /** The app-wide toast after an undoable change. Kept in memory only. */
-  notice: { key: number; message: string } | undefined;
+  notice: { key: number; message: string; undoable: boolean } | undefined;
   undoNotice: () => void;
   clearNotice: () => void;
+  /** A plain toast with no Undo, such as "Reminder sent to Tunde". */
+  notify: (message: string) => void;
+  setGroupAlerts: (id: string, alerts: { late?: boolean; payout?: boolean }) => void;
+  setCycleReminder: (id: string, on: boolean) => void;
+  setPrefs: (prefs: NonNullable<AppData['prefs']>) => void;
+  /** Mark the Notifications list as read now; returns when it was last read. */
+  markAlertsSeen: () => string | undefined;
 };
 
-type Notice = { key: number; message: string; before: AppData };
+type Notice = { key: number; message: string; before?: AppData };
 
 const StoreContext = createContext<Store | null>(null);
 
@@ -92,7 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       finishOnboarding: (start) => update((d) => (start === 'sample' ? { ...sampleData(), organiser: d.organiser, onboarded: true } : { ...d, onboarded: true })),
       setOrganiserName: (name) => update((d) => ({ ...d, organiser: { name: name.trim() } })),
       createGroup: (draft) => {
-        const g = buildGroup(draft, newId('g'), today, data.groups.length);
+        const g = buildGroup(draft, newId('g'), today, data.groups.length, data.prefs?.dueWeekday);
         const you = draft.members.find((m) => m.isYou);
         update((d) => ({ ...d, groups: [...d.groups, g], onboarded: true, organiser: you ? { name: you.name } : d.organiser }));
         return g;
@@ -127,13 +135,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setNotice({ key: Date.now(), message: `${group.name} deleted`, before: data });
         update((d) => ({ ...d, groups: d.groups.filter((g) => g.id !== id), payments: d.payments.filter((p) => p.groupId !== id), payouts: d.payouts.filter((p) => p.groupId !== id) }));
       },
-      notice: notice && { key: notice.key, message: notice.message },
+      notice: notice && { key: notice.key, message: notice.message, undoable: !!notice.before },
       // The toast lasts a few seconds, so going back to the saved state undoes just that change.
       undoNotice: () => {
-        if (notice) update(() => notice.before);
+        const before = notice?.before;
+        if (before) update(() => before);
         setNotice(undefined);
       },
       clearNotice,
+      notify: (message) => setNotice({ key: Date.now(), message }),
+      setGroupAlerts: (id, alerts) => edit(id, (g) => ({ ...g, alerts: { ...g.alerts, ...alerts } })),
+      setCycleReminder: (id, on) => edit(id, (g) => ({ ...g, remindCycleEnd: on || undefined })),
+      setPrefs: (prefs) => update((d) => ({ ...d, prefs: { ...d.prefs, ...prefs } })),
+      markAlertsSeen: () => {
+        const before = data.alertsSeenAt;
+        update((d) => ({ ...d, alertsSeenAt: nowKey() }));
+        return before;
+      },
     };
   }, [data, update, notice, clearNotice]);
 

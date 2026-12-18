@@ -6,13 +6,16 @@ import { RowGroup, SettingsRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
 import { Avatar, Card, Txt } from '@/components/ui';
 import { isFinished } from '@/domain/ajo';
+import { DUE_HOUR } from '@/domain/alerts';
 import { cap } from '@/domain/format';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
 
+const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 export default function Settings() {
   const { pref } = useTheme();
-  const { data, today, organiserName, setHideAmounts, eraseAll } = useStore();
+  const { data, today, organiserName, setHideAmounts, setPrefs, eraseAll } = useStore();
   const active = data.groups.filter((g) => !isFinished(g, today)).length;
   const confirmReset = () => {
     const go = () => {
@@ -38,6 +41,10 @@ export default function Settings() {
       </Card>
       <Section title="Security">
         <SettingsRow icon="eyeOff" label="Hide Amounts" toggle={data.hideAmounts} onToggle={setHideAmounts} />
+      </Section>
+      <Section title="Reminders">
+        <SettingsRow icon="bell" label="Contribution Day" value={`${WEEKDAY_SHORT[data.prefs?.dueWeekday ?? 1]} ${DUE_HOUR}:00`} onPress={() => router.push('/contribution-day')} />
+        <SettingsRow icon="calendar" label="Payout Day Alerts" toggle={data.prefs?.payoutAlerts !== false} onToggle={(v) => setPrefs({ payoutAlerts: v })} />
       </Section>
       <Section title="General">
         <SettingsRow icon="appearance" label="Appearance" value={cap(pref)} onPress={() => router.push('/appearance')} />

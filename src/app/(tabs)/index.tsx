@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Sheet } from '@/components/controls';
 import { EmptyState, RenderTile, owingLabel } from '@/components/group-bits';
@@ -8,6 +8,7 @@ import { MemberRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Divider, Icon, Pill, SectionHeader, TickBar, Tap, Txt } from '@/components/ui';
 import { currentRound, displayRound, isFinished, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
+import { inbox, nowKey, unread } from '@/domain/alerts';
 import { countdown, shortDate } from '@/domain/dates';
 import type { Group } from '@/domain/types';
 import { useMoney } from '@/store/hooks';
@@ -20,7 +21,7 @@ function greeting(d = new Date()) {
 }
 
 export default function Home() {
-  const { data, today, organiserName } = useStore();
+  const { data, today, organiserName, markAlertsSeen } = useStore();
   const money = useMoney();
   const active = data.groups.filter((g) => !isFinished(g, today));
   const [groupId, setGroupId] = useState(active.find((g) => !g.sample)?.id ?? active[0]?.id);
@@ -33,6 +34,12 @@ export default function Home() {
     const r = Math.min(currentRound(g, today), roundCount(g));
     return { r, info: roundInfo(g, r), sum: roundSummary(g, data.payments, r, today), shown: displayRound(g, data, today) };
   })();
+
+  const newAlerts = unread(inbox(data, today, nowKey()), data.alertsSeenAt, today).length;
+  const openAlerts = () => {
+    const since = markAlertsSeen();
+    router.push({ pathname: '/notifications', params: { since: since ?? '' } });
+  };
 
   const header = (count: number, onBell: () => void) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 }}>
@@ -48,7 +55,7 @@ export default function Home() {
   if (!g || !view) {
     return (
       <Screen>
-        {header(0, () => router.push('/groups'))}
+        {header(newAlerts, openAlerts)}
         <EmptyState
           render="pot"
           title={organiserName ? `Welcome, ${organiserName.split(' ')[0]}` : 'Welcome'}
@@ -61,16 +68,12 @@ export default function Home() {
   }
   const { info, sum, shown } = view;
   const pct = sum.collected / sum.target;
-  const lateCount = sum.owing.filter((o) => o.daysLate > 0).length;
 
-  const remind = () => {
-    const lines = sum.owing.map((o) => `• ${o.member.name}: ${money(o.left)}${o.daysLate ? ` (${o.daysLate} days late)` : ''}`);
-    Share.share({ message: `${g.name}: round ${view.r} reminder\n${lines.join('\n')}\nPlease pay by ${shortDate(info.dueDate)}. Thank you!` });
-  };
+  const remind = () => router.push({ pathname: '/remind', params: { groupId: g.id } });
 
   return (
     <Screen>
-      {header(lateCount, () => router.push({ pathname: '/group/[id]', params: { id: g.id, tab: 'members' } }))}
+      {header(newAlerts, openAlerts)}
 
       <Card glow radiusSize={28} style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -95,7 +98,7 @@ export default function Home() {
         <View style={{ height: 10 }} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button label="Record Payment" size="small" flex disabled={g.sample} onPress={() => router.push({ pathname: '/record', params: { groupId: g.id } })} />
-          <Button label="Send Reminder" kind="soft" size="small" flex disabled={sum.owing.length === 0} onPress={remind} />
+          <Button label="Send Reminder" kind="soft" size="small" flex disabled={g.sample || sum.owing.length === 0} onPress={remind} />
         </View>
       </Card>
 
@@ -150,7 +153,7 @@ export default function Home() {
 function Bell({ count, onPress }: { count: number; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Tap accessibilityRole="button" accessibilityLabel={count ? `${count} late payments` : 'No late payments'} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+    <Tap accessibilityRole="button" accessibilityLabel={count ? `Notifications, ${count} new` : 'Notifications'} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="bell" size={22} />
       {count > 0 && (
         <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger, borderWidth: 2, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>

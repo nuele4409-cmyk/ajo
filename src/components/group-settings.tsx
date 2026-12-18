@@ -59,5 +59,5 @@ export function NoticeToast() {
   const insets = useSafeAreaInsets();
   if (!notice) return null;
   // A new notice replaces the one on screen: the toast re-mounts by key and springs in again.
-  return <Toast key={notice.key} message={notice.message} onUndo={undoNotice} onHide={clearNotice} bottom={Math.max(insets.bottom, 16) + 92} />;
+  return <Toast key={notice.key} message={notice.message} onUndo={notice.undoable ? undoNotice : undefined} onHide={clearNotice} bottom={Math.max(insets.bottom, 16) + 92} />;
 }

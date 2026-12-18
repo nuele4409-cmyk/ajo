@@ -203,7 +203,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 
 // ---- Switch -------------------------------------------------------------------
 
-export function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Switch({ value, onChange, label, disabled }: { value: boolean; onChange?: (v: boolean) => void; label: string; disabled?: boolean }) {
   const { colors } = useTheme();
   const x = useSharedValue(value ? 1 : 0);
   useEffect(() => {
@@ -212,7 +212,7 @@ export function Switch({ value, onChange, label }: { value: boolean; onChange: (
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 20 }] }));
   const on = useAnimatedStyle(() => ({ opacity: x.value }));
   return (
-    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} hitSlop={8}>
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled: disabled || !onChange }} disabled={disabled || !onChange} onPress={() => onChange?.(!value)} hitSlop={8} style={{ opacity: disabled || !onChange ? 0.5 : 1 }}>
       <View style={{ width: 51, height: 31, borderRadius: 15.5, backgroundColor: colors.dotInactive, overflow: 'hidden' }}>
         <Animated.View style={[StyleSheet.absoluteFill, on]}>
           <LinearGradient colors={[colors.brandHi, colors.brand]} style={StyleSheet.absoluteFill} />

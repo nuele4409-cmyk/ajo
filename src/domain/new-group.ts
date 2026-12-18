@@ -111,14 +111,21 @@ export type GroupDraft = {
 const ACCENTS: Group['accent'][] = ['brand', 'coral', 'lime'];
 const RENDERS: Group['render'][] = ['pot', 'ring', 'receipt', 'cards'];
 
-export function buildGroup(d: GroupDraft, id: string, today: ISODate, existing: number): Group {
+/** Days before payout that contributions fall due, from Settings › Contribution Day (Monday unless changed). */
+export function dueDaysFor(schedule: Schedule, dueWeekday = 1): number {
+  if (schedule.kind === 'monthly-date') return DUE_DAYS_BEFORE;
+  return (schedule.weekday - dueWeekday + 7) % 7;
+}
+
+export function buildGroup(d: GroupDraft, id: string, today: ISODate, existing: number, dueWeekday?: number): Group {
+  const schedule = scheduleFor(d.often, d.firstPayout);
   return {
     id,
     name: d.name.trim(),
     amount: d.amount,
-    schedule: scheduleFor(d.often, d.firstPayout),
+    schedule,
     firstPayout: d.firstPayout,
-    dueDaysBefore: DUE_DAYS_BEFORE,
+    dueDaysBefore: dueDaysFor(schedule, dueWeekday),
     order: d.order,
     members: d.members,
     accent: ACCENTS[existing % ACCENTS.length],

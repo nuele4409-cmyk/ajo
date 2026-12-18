@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { ChoiceGroup, NavBar, Segmented } from '@/components/controls';
@@ -38,10 +38,7 @@ export default function GroupPage() {
   const shown = displayRound(g, data, today);
   const freq = g.schedule.kind === 'weekly' ? `every ${WEEKDAYS[g.schedule.weekday]}` : 'monthly';
   const sum = roundSummary(g, data.payments, r, today);
-  const remind = () => {
-    const lines = sum.owing.map((o) => `• ${o.member.name}: ${money(o.left)}${o.daysLate ? ` (${o.daysLate} days late)` : ''}`);
-    Share.share({ message: `${g.name}: round ${r} reminder\n${lines.join('\n')}\nPlease pay by ${shortDate(roundInfo(g, r).dueDate)}. Thank you!` });
-  };
+  const remind = () => router.push({ pathname: '/remind', params: { groupId: g.id } });
   const reminding = t === 'members' && shown > 0 && sum.owing.length > 0;
   const ends = roundInfo(g, roundCount(g)).payoutDate;
   const openMember = (memberId: string) => router.push({ pathname: '/member/[groupId]/[memberId]', params: { groupId: g.id, memberId } });
@@ -65,7 +62,7 @@ export default function GroupPage() {
           {g.endedAfterRound !== undefined ? (
             <Button label="Settle Up" onPress={() => router.push({ pathname: '/group-settings/[id]/settle', params: { id: g.id } })} />
           ) : reminding ? (
-            <Button label={`Remind ${sum.owing.length} ${sum.owing.length === 1 ? 'Member' : 'Members'}`} onPress={remind} />
+            <Button label={`Remind ${sum.owing.length} ${sum.owing.length === 1 ? 'Member' : 'Members'}`} disabled={g.sample} onPress={remind} />
           ) : (
             <Button label="Record Payment" disabled={g.sample} onPress={() => router.push({ pathname: '/record', params: { groupId: g.id } })} />
           )}

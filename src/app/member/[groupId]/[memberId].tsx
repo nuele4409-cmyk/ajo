@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, Share, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { NavBar } from '@/components/controls';
 import { LedgerEntry } from '@/components/rows';
@@ -8,13 +8,14 @@ import { Avatar, Button, Card, Divider, Txt } from '@/components/ui';
 import { currentRound, memberById, memberRound, memberStats, paidLateBy, roundCount, roundInfo } from '@/domain/ajo';
 import { countdown, relativeDay, shortDate } from '@/domain/dates';
 import { cap, displayName, firstName, methodLabel } from '@/domain/format';
+import { reminderMessage, whatsAppUrl } from '@/domain/remind';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
 
 export default function MemberPage() {
   const { groupId, memberId } = useLocalSearchParams<{ groupId: string; memberId: string }>();
-  const { group, data, today } = useStore();
+  const { group, data, today, organiserName } = useStore();
   const { colors } = useTheme();
   const money = useMoney();
   const g = group(groupId);
@@ -60,7 +61,7 @@ export default function MemberPage() {
   if (started && now.left > 0) history.unshift({ key: 'due', date: now.dueDate, title: `Round ${r}`, sub: `Due ${shortDate(now.dueDate)} · ${now.daysLate ? 'not paid' : countdown(now.dueDate, today).toLowerCase()}`, amount: now.daysLate ? 'Owing' : money(now.left), dir: 'due', late: now.daysLate > 0 });
 
   const phone = m.phone?.replace(/\s/g, '');
-  const reminder = `Hi ${firstName(m)}, a gentle reminder from ${g.name}: ${money(now.left)} for round ${r} is due ${shortDate(now.dueDate)}. Thank you!`;
+  const reminder = reminderMessage(g, now, today, organiserName);
 
   return (
     <Screen
@@ -85,8 +86,8 @@ export default function MemberPage() {
       {!m.isYou && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Call" kind="soft" size="small" flex disabled={!phone} onPress={() => Linking.openURL(`tel:${phone}`)} />
-          <Button label="WhatsApp" kind="soft" size="small" flex disabled={!phone} onPress={() => Linking.openURL(`https://wa.me/234${phone?.replace(/^0/, '')}?text=${encodeURIComponent(reminder)}`)} />
-          <Button label="Remind" kind="soft" size="small" flex disabled={now.left === 0} onPress={() => Share.share({ message: reminder })} />
+          <Button label="WhatsApp" kind="soft" size="small" flex disabled={!phone} onPress={() => Linking.openURL(whatsAppUrl(m, now.left > 0 ? reminder : `Hi ${firstName(m)}`))} />
+          <Button label="Remind" kind="soft" size="small" flex disabled={now.left === 0 || g.sample} onPress={() => router.push({ pathname: '/remind', params: { groupId: g.id, memberId: m.id } })} />
         </View>
       )}
 

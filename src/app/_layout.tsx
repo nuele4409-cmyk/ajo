@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AlertSync } from '@/components/alert-sync';
 import { NoticeToast } from '@/components/group-settings';
 import { StoreProvider } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme/theme';
@@ -27,8 +28,10 @@ function Navigator() {
           <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="new-group" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="group-created" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="remind" options={{ animation: 'slide_from_bottom' }} />
         </Stack>
         <NoticeToast />
+        <AlertSync />
       </View>
     </ThemeProvider>
   );

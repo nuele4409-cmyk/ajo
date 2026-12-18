@@ -33,6 +33,10 @@ export type Group = {
   endedOn?: ISODate;
   /** Due-day changes, oldest first. Each applies from its round on, so nobody already owing becomes late. */
   dueChanges?: { fromRound: number; daysBefore: number }[];
+  /** Group Settings › Reminders. Missing means on. */
+  alerts?: { late?: boolean; payout?: boolean };
+  /** "Remind Me" on the Contribution screen: an alert on the day the cycle ends. */
+  remindCycleEnd?: boolean;
 };
 
 export type Payment = {
@@ -64,4 +68,11 @@ export type AppData = {
   hideAmounts: boolean;
   onboarded?: boolean; // false until the organiser leaves the welcome screens (older saves count as onboarded)
   organiser?: { name: string };
+  /** Settings › Reminders. Missing values mean the defaults. */
+  prefs?: {
+    payoutAlerts?: boolean; // the day before each payout; default on
+    dueWeekday?: number; // day new groups collect on, 0 = Sunday; default Monday
+  };
+  /** When the Notifications list was last opened, as 'YYYY-MM-DDTHH:MM' local time. */
+  alertsSeenAt?: string;
 };

@@ -8,6 +8,7 @@ import { ChoiceGroup, NavBar, Sheet } from '@/components/controls';
 import { Calendar, Field, PickerField, StepBar, TextField } from '@/components/form';
 import { OrderList } from '@/components/order-list';
 import { MemberRow, PayoutRow } from '@/components/rows';
+import { Headline } from '@/components/headline';
 import { Screen } from '@/components/screen';
 import { Button, Card, Divider, Icon, Tap, Txt } from '@/components/ui';
 import { addDays, payoutDate, shortDate, toDate } from '@/domain/dates';
@@ -265,15 +266,3 @@ export default function NewGroup() {
     </Screen>
   );
 }
-
-/** Two-line headline: plain first line, bold second, as in Figma ("Set up the / pot."). */
-function Headline({ a, b }: { a: string; b: string }) {
-  return (
-    <Txt variant="display" accessibilityRole="header">
-      {a}
-      {'\n'}
-      <Txt variant="largeTitle">{b}</Txt>
-    </Txt>
-  );
-}
-

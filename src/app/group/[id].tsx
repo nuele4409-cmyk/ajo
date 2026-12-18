@@ -7,7 +7,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ChoiceGroup, NavBar, Segmented } from '@/components/controls';
 import { LedgerEntry, MemberRow, PayoutRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Avatar, Button, Card, Divider, Pill, SectionHeader, Txt } from '@/components/ui';
+import { Avatar, Button, Card, Divider, Icon, Pill, SectionHeader, Tap, Txt } from '@/components/ui';
 import { currentRound, displayRound, groupByDay, holding, ledger, memberById, payoutFor, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { countdown, dayHeader, dayMonth, relativeDay, shortDate } from '@/domain/dates';
 import { methodLabel, share } from '@/domain/format';
@@ -26,11 +26,13 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 export default function GroupPage() {
   const { id, tab } = useLocalSearchParams<{ id: string; tab?: Tab }>();
   const { group, data, today } = useStore();
+  const { colors } = useTheme();
   const money = useMoney();
   const [t, setT] = useState<Tab>(tab ?? 'members');
   const [show, setShow] = useState<Show>('all');
   const g = group(id);
-  if (!g) return <Screen><NavBar title="Group not found" onBack={() => router.back()} /></Screen>;
+  // A deleted group's page is already sliding away: show the empty canvas, not an error.
+  if (!g) return <Screen header={<NavBar onBack={() => router.back()} />}>{null}</Screen>;
 
   const r = Math.min(currentRound(g, today), roundCount(g));
   const shown = displayRound(g, data, today);
@@ -46,11 +48,23 @@ export default function GroupPage() {
 
   return (
     <Screen
-      header={<NavBar title={g.name} onBack={() => router.back()} />}
+      header={
+        <NavBar
+          title={g.name}
+          onBack={() => router.back()}
+          right={
+            <Tap accessibilityRole="button" accessibilityLabel="Group settings" onPress={() => router.push({ pathname: '/group-settings/[id]', params: { id: g.id } })} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="more" size={22} />
+            </Tap>
+          }
+        />
+      }
       footer={
         <View style={{ gap: 8 }}>
           {g.sample && <Txt variant="caption" color="textSecondary" align="center">Sample group · view only</Txt>}
-          {reminding ? (
+          {g.endedAfterRound !== undefined ? (
+            <Button label="Settle Up" onPress={() => router.push({ pathname: '/group-settings/[id]/settle', params: { id: g.id } })} />
+          ) : reminding ? (
             <Button label={`Remind ${sum.owing.length} ${sum.owing.length === 1 ? 'Member' : 'Members'}`} onPress={remind} />
           ) : (
             <Button label="Record Payment" disabled={g.sample} onPress={() => router.push({ pathname: '/record', params: { groupId: g.id } })} />

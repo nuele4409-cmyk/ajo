@@ -3,9 +3,11 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { NoticeToast } from '@/components/group-settings';
 import { StoreProvider } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme/theme';
 
@@ -17,14 +19,17 @@ function Navigator() {
   return (
     <ThemeProvider value={{ ...base, colors: { ...base.colors, background: colors.canvas, card: colors.canvas, text: colors.textPrimary, border: colors.hairline, primary: colors.brand } }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: 'slide_from_right', gestureEnabled: true }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="record" options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="recorded" options={{ animation: 'fade', gestureEnabled: false }} />
-        <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
-        <Stack.Screen name="new-group" options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="group-created" options={{ animation: 'fade', gestureEnabled: false }} />
-      </Stack>
+      <View style={{ flex: 1 }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: 'slide_from_right', gestureEnabled: true }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="record" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="recorded" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="new-group" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="group-created" options={{ animation: 'fade', gestureEnabled: false }} />
+        </Stack>
+        <NoticeToast />
+      </View>
     </ThemeProvider>
   );
 }

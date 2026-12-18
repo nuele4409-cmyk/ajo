@@ -112,7 +112,7 @@ export function NavBar({ title, onBack, right }: { title?: string; onBack?: () =
 
 // ---- Bottom sheet: rises on a spring, falls on a quick ease-in ---------------
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, centerTitle }: { open: boolean; onClose: () => void; title: string; children: ReactNode; centerTitle?: boolean }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(open);
@@ -140,7 +140,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       </Animated.View>
       <Animated.View style={[{ position: 'absolute', left: 8, right: 8, bottom: 8, backgroundColor: colors.canvas, borderRadius: 32, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: 16 }, panel]}>
         <View style={{ alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: colors.dotInactive, marginBottom: 12 }} />
-        <Txt variant="heading" style={{ marginBottom: 12, paddingHorizontal: 4 }}>
+        <Txt variant={centerTitle ? 'title' : 'heading'} align={centerTitle ? 'center' : undefined} style={{ marginBottom: 12, paddingHorizontal: 4 }}>
           {title}
         </Txt>
         {children}

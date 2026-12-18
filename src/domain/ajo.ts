@@ -3,8 +3,19 @@ import type { AppData, Group, ISODate, Member, Payment, Payout } from './types';
 
 // ---- Rounds -------------------------------------------------------------
 
-export const roundCount = (g: Group) => g.order.length;
+/** Rounds the group runs for: every member's turn, or fewer if it was ended early. */
+export const roundCount = (g: Group) => g.endedAfterRound ?? g.order.length;
 export const potSize = (g: Group) => g.amount * g.order.length;
+
+/** Days before payout that contributions are due, for a round. */
+export function dueDaysBefore(g: Group, round: number): number {
+  let days = g.dueDaysBefore;
+  for (const c of g.dueChanges ?? []) if (round >= c.fromRound) days = c.daysBefore;
+  return days;
+}
+
+/** The due-day rule that applies to rounds not yet fixed. */
+export const latestDueDaysBefore = (g: Group) => g.dueChanges?.at(-1)?.daysBefore ?? g.dueDaysBefore;
 
 export type RoundInfo = {
   round: number;
@@ -18,7 +29,7 @@ export function roundInfo(g: Group, round: number): RoundInfo {
   return {
     round,
     payoutDate: pd,
-    dueDate: addDays(pd, -g.dueDaysBefore),
+    dueDate: addDays(pd, -dueDaysBefore(g, round)),
     recipient: memberById(g, g.order[round - 1]),
   };
 }
@@ -29,6 +40,7 @@ export function memberById(g: Group, id: string | undefined): Member | undefined
 
 /** The round being collected now: the first round whose payout day is today or later. */
 export function currentRound(g: Group, today: ISODate): number {
+  if (g.endedAfterRound !== undefined) return roundCount(g) + 1;
   for (let r = 1; r <= roundCount(g); r++) {
     if (roundInfo(g, r).payoutDate >= today) return r;
   }
@@ -158,4 +170,43 @@ export function groupByDay<T extends { date: ISODate }>(items: T[]): { date: ISO
 /** Days a payment came after its due day (0 when on time). */
 export function paidLateBy(g: Group, p: Payment) {
   return Math.max(0, daysBetween(roundInfo(g, p.round).dueDate, p.paidOn));
+}
+
+// ---- Group settings ---------------------------------------------------
+
+/** The last round that has been paid out (0 when none has). */
+export function lastPaidOutRound(g: Group, payouts: Payout[]): number {
+  return payouts.filter((p) => p.groupId === g.id).reduce((n, p) => Math.max(n, p.round), 0);
+}
+
+/**
+ * Rounds that can no longer move: paid out, or being collected now.
+ * Turns after this can be swapped, and a due-day change starts after it.
+ */
+export function fixedRounds(g: Group, data: Pick<AppData, 'payments' | 'payouts'>, today: ISODate): number {
+  const inProgress = hasStarted(g, data, today) ? Math.min(currentRound(g, today), roundCount(g)) : 0;
+  return Math.max(lastPaidOutRound(g, data.payouts), inProgress);
+}
+
+export type SettleLine = { member: Member; amount: number; paidIn: number; received: number; tookRound?: number };
+
+/**
+ * Who owes the group and who is owed back if it stops now. Members who took a pot
+ * repay what they got beyond what they paid in; everyone else gets back what they paid.
+ * Pay back minus collect always equals the money the organiser is holding.
+ */
+export function settlement(g: Group, data: Pick<AppData, 'payments' | 'payouts'>) {
+  const collect: SettleLine[] = [];
+  const payBack: SettleLine[] = [];
+  for (const id of g.order) {
+    const member = memberById(g, id)!;
+    const paidIn = data.payments.filter((p) => p.groupId === g.id && p.memberId === id).reduce((s, p) => s + p.amount, 0);
+    const outs = data.payouts.filter((p) => p.groupId === g.id && p.memberId === id);
+    const received = outs.reduce((s, p) => s + p.amount, 0);
+    const line = { member, paidIn, received, tookRound: outs[0]?.round, amount: Math.abs(paidIn - received) };
+    if (received > paidIn) collect.push(line);
+    else if (paidIn > received) payBack.push(line);
+  }
+  const total = (l: SettleLine[]) => l.reduce((s, x) => s + x.amount, 0);
+  return { collect, payBack, collectTotal: total(collect), payBackTotal: total(payBack), held: holding(data, [g.id]).held };
 }

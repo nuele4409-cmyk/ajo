@@ -28,6 +28,11 @@ export type Group = {
   render: 'pot' | 'receipt' | 'ring' | 'cards';
   sample?: boolean; // sample groups are read-only
   createdAt: ISODate;
+  /** Set when the organiser ends the group early: the last round that was paid out (0 = none). */
+  endedAfterRound?: number;
+  endedOn?: ISODate;
+  /** Due-day changes, oldest first. Each applies from its round on, so nobody already owing becomes late. */
+  dueChanges?: { fromRound: number; daysBefore: number }[];
 };
 
 export type Payment = {

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
+import { lastPaidOutRound } from '@/domain/ajo';
 import { todayISO } from '@/domain/dates';
 import { buildGroup, type GroupDraft } from '@/domain/new-group';
 import { sampleData } from '@/domain/sample';
@@ -35,12 +36,29 @@ type Store = {
   eraseAll: () => void;
   /** The organiser's own name, from their profile or their member row in any group. */
   organiserName: string | undefined;
+  renameGroup: (id: string, name: string) => void;
+  /** Contributions due this many days before payout, from `fromRound` on. */
+  setDueDays: (id: string, daysBefore: number, fromRound: number) => void;
+  /** Swap the payout turns of two members. */
+  swapTurns: (id: string, a: string, b: string) => void;
+  /** Stop the group after its last payout; Settle Up shows who owes what. */
+  endGroup: (id: string) => void;
+  /** Remove a group and its payments and payouts. Undo from the toast brings them back. */
+  deleteGroup: (id: string) => void;
+  /** The app-wide toast after an undoable change. Kept in memory only. */
+  notice: { key: number; message: string } | undefined;
+  undoNotice: () => void;
+  clearNotice: () => void;
 };
+
+type Notice = { key: number; message: string; before: AppData };
 
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(load);
+  const [notice, setNotice] = useState<Notice | undefined>();
+  const clearNotice = useCallback(() => setNotice(undefined), []);
 
   const update = useCallback((fn: (d: AppData) => AppData) => {
     setData((d) => {
@@ -52,6 +70,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const store = useMemo<Store>(() => {
     const today = todayISO();
+    const edit = (id: string, fn: (g: Group, d: AppData) => Group) =>
+      update((d) => ({ ...d, groups: d.groups.map((g) => (g.id === id && !g.sample ? fn(g, d) : g)) }));
     return {
       data,
       today,
@@ -79,8 +99,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       eraseAll: () => update(() => fresh(false)),
       organiserName: data.organiser?.name ?? data.groups.flatMap((g) => g.members).find((m) => m.isYou)?.name,
+      renameGroup: (id, name) => edit(id, (g) => ({ ...g, name: name.trim() || g.name })),
+      setDueDays: (id, daysBefore, fromRound) =>
+        edit(id, (g) => {
+          const kept = (g.dueChanges ?? []).filter((c) => c.fromRound < fromRound);
+          // Before the first round, the change simply becomes the group's rule.
+          if (fromRound <= 1) return { ...g, dueDaysBefore: daysBefore, dueChanges: undefined };
+          return { ...g, dueChanges: [...kept, { fromRound, daysBefore }] };
+        }),
+      swapTurns: (id, a, b) => {
+        const g0 = data.groups.find((g) => g.id === id);
+        const names = [a, b].map((m) => g0?.members.find((x) => x.id === m)?.name.split(' ')[0]);
+        setNotice({ key: Date.now(), message: `${names[0]} and ${names[1]} swapped turns`, before: data });
+        edit(id, (g) => {
+          const ia = g.order.indexOf(a);
+          const ib = g.order.indexOf(b);
+          if (ia < 0 || ib < 0) return g;
+          const order = [...g.order];
+          [order[ia], order[ib]] = [order[ib], order[ia]];
+          return { ...g, order };
+        });
+      },
+      endGroup: (id) => edit(id, (g, d) => ({ ...g, endedAfterRound: lastPaidOutRound(g, d.payouts), endedOn: today })),
+      deleteGroup: (id) => {
+        const group = data.groups.find((g) => g.id === id);
+        if (!group || group.sample) return;
+        setNotice({ key: Date.now(), message: `${group.name} deleted`, before: data });
+        update((d) => ({ ...d, groups: d.groups.filter((g) => g.id !== id), payments: d.payments.filter((p) => p.groupId !== id), payouts: d.payouts.filter((p) => p.groupId !== id) }));
+      },
+      notice: notice && { key: notice.key, message: notice.message },
+      // The toast lasts a few seconds, so going back to the saved state undoes just that change.
+      undoNotice: () => {
+        if (notice) update(() => notice.before);
+        setNotice(undefined);
+      },
+      clearNotice,
     };
-  }, [data, update]);
+  }, [data, update, notice, clearNotice]);
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }

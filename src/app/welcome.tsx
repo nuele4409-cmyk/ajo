@@ -11,6 +11,11 @@ import { useStore } from '@/store/store';
 import { font } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
 
+// Figma spacing: button 56, 10 between buttons, 32 from the body text to the first button.
+const BUTTON = 56;
+const BUTTON_GAP = 10;
+const TEXT_TO_BUTTON = 32;
+
 type Page = { render: keyof typeof renders; icon: IconName; tag: string; title: [string, string, string, string]; body: string };
 
 // Headline as [plain, bold, plain, bold-or-empty] so one word per line carries the weight, as in Figma.
@@ -23,13 +28,17 @@ const PAGES: Page[] = [
 
 export default function Welcome() {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { finishOnboarding } = useStore();
   const ref = useAnimatedRef<Animated.ScrollView>();
   const x = useSharedValue(0);
   const [page, setPage] = useState(0);
   const last = PAGES.length - 1;
+  const footBottom = Math.max(insets.bottom, 16) + 8;
+  const [pagerH, setPagerH] = useState(0);
+  // Figma: a 340pt render on a 390 × 844 frame; scale down on shorter or narrower phones.
+  const artSize = Math.min(340, width - 50, (height - insets.top) * 0.4);
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
@@ -74,13 +83,13 @@ export default function Welcome() {
         </View>
       </View>
 
-      <Animated.ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }}>
+      <Animated.ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} onLayout={(e) => setPagerH(e.nativeEvent.layout.height)}>
         {PAGES.map((p, i) => (
-          <PageView key={p.tag} page={p} i={i} x={x} width={width} />
+          <PageView key={p.tag} page={p} i={i} x={x} width={width} art={i === last ? artSize * 0.88 : artSize} height={pagerH} reserve={footBottom + (i === last ? 2 * BUTTON + BUTTON_GAP : BUTTON) + TEXT_TO_BUTTON} />
         ))}
       </Animated.ScrollView>
 
-      <View style={{ paddingHorizontal: 24, paddingBottom: Math.max(insets.bottom, 16) + 8, paddingTop: 8, gap: 10, minHeight: 172, justifyContent: 'flex-end' }}>
+      <View style={{ position: 'absolute', left: 20, right: 20, bottom: footBottom, gap: BUTTON_GAP }}>
         {page < last ? (
           <Button label="Continue" onPress={() => go(page + 1)} testID="continue" />
         ) : (
@@ -104,7 +113,7 @@ function Dot({ i, x, width }: { i: number; x: SharedValue<number>; width: number
   return <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: colors.textPrimary }, style]} />;
 }
 
-function PageView({ page, i, x, width }: { page: Page; i: number; x: SharedValue<number>; width: number }) {
+function PageView({ page, i, x, width, art: size, height, reserve }: { page: Page; i: number; x: SharedValue<number>; width: number; art: number; height: number; reserve: number }) {
   const { colors } = useTheme();
   // The render drifts slower than the page and settles with a slight scale: depth without a carousel feel.
   const art = useAnimatedStyle(() => {
@@ -117,12 +126,12 @@ function PageView({ page, i, x, width }: { page: Page; i: number; x: SharedValue
   });
   const [a, b, c, d] = page.title;
   return (
-    <View style={{ width, paddingHorizontal: 28, justifyContent: 'flex-end', paddingBottom: 8 }}>
+    <View style={{ width, height: height || undefined, paddingHorizontal: 24, paddingBottom: reserve }}>
       <Animated.View style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, art]}>
-        <Image source={renders[page.render]} style={{ width: 260, height: 260 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <Image source={renders[page.render]} style={{ width: size, height: size }} resizeMode="contain" accessibilityIgnoresInvertColors />
       </Animated.View>
-      <Animated.View style={[{ alignItems: 'center', gap: 14 }, words]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 28, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.card }}>
+      <Animated.View style={[{ alignItems: 'center' }, words]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 33, marginBottom: 16, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.card }}>
           <Icon name={page.icon} size={14} color="textBrand" />
           <Txt variant="micro">{page.tag}</Txt>
         </View>
@@ -132,7 +141,7 @@ function PageView({ page, i, x, width }: { page: Page; i: number; x: SharedValue
           {c}
           {d ? <Txt variant="display" style={{ fontFamily: font.semibold }}>{d}</Txt> : null}
         </Txt>
-        <Txt variant="body" color="textSecondary" align="center">{page.body}</Txt>
+        <Txt variant="body" color="textSecondary" align="center" style={{ marginTop: 12 }}>{page.body}</Txt>
       </Animated.View>
     </View>
   );

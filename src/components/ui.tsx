@@ -149,7 +149,7 @@ export function Avatar({ name, size = 40, you, tone = 'tint' }: { name: string; 
   const fg: keyof Colors = t === 'lime' ? 'textOnLime' : t === 'subtle' ? 'textPrimary' : 'textBrand';
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Txt variant={size >= 64 ? 'heading' : size >= 44 ? 'label' : 'caption'} color={fg}>
+      <Txt variant={size >= 64 ? 'heading' : size >= 44 ? 'label' : size <= 32 ? 'micro' : 'caption'} color={fg}>
         {toInitials(name)}
       </Txt>
     </View>

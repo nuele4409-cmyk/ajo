@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { NavBar } from '@/components/controls';
 import { RowGroup, SettingsRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Divider, Txt } from '@/components/ui';
+import { Txt } from '@/components/ui';
 import { useTheme, type AppearancePref } from '@/theme/theme';
 import type { IconName } from '@/components/icons';
 
@@ -17,12 +18,15 @@ export default function Appearance() {
   const { pref, setPref } = useTheme();
   return (
     <Screen header={<NavBar title="Appearance" onBack={() => router.back()} />}>
+      <Txt variant="caption" color="textSecondary" style={{ marginLeft: 4, marginTop: 8 }}>Theme</Txt>
       <RowGroup>
         {OPTIONS.map((o) => (
           <SettingsRow key={o.value} icon={o.icon} label={o.label} check={pref === o.value} onPress={() => setPref(o.value)} />
-        )).flatMap((el, i) => (i ? [<Divider key={'d' + i} inset={62} />, el] : [el]))}
+        ))}
       </RowGroup>
-      <Txt variant="caption" color="textSecondary">Automatic follows your phone’s setting.</Txt>
+      <Txt variant="caption" color="textTertiary">
+        Automatic follows your {Platform.OS === 'ios' ? 'iPhone’s' : 'phone’s'} Light or Dark setting. Amounts stay easy to read in both.
+      </Txt>
     </Screen>
   );
 }

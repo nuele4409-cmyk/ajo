@@ -27,12 +27,12 @@ export function RenderTile({ render, size = 56 }: { render: Group['render']; siz
 /** First-run / empty screen: a render, a title, one line of help, and an optional action. */
 export function EmptyState({ render, title, body, action, onAction }: { render: Group['render']; title: string; body: string; action?: string; onAction?: () => void }) {
   return (
-    <View style={{ alignItems: 'center', gap: 10, paddingTop: 48, paddingHorizontal: 12 }}>
-      <Image source={renders[render]} style={{ width: 180, height: 180 }} contentFit="contain" accessibilityIgnoresInvertColors />
-      <Txt variant="title" align="center" accessibilityRole="header">{title}</Txt>
+    <View style={{ alignItems: 'center', gap: 10, paddingTop: 64, paddingHorizontal: 30 }}>
+      <Image source={renders[render]} style={{ width: 200, height: 200 }} contentFit="contain" accessibilityIgnoresInvertColors />
+      <Txt variant="heading" align="center" accessibilityRole="header" style={{ marginTop: 14 }}>{title}</Txt>
       <Txt variant="body" color="textSecondary" align="center">{body}</Txt>
       {action && onAction && (
-        <View style={{ marginTop: 12, minWidth: 180 }}>
+        <View style={{ marginTop: 20, minWidth: 200 }}>
           <Button label={action} size="small" onPress={onAction} />
         </View>
       )}

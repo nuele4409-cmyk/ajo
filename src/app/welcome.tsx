@@ -137,9 +137,9 @@ function PageView({ page, i, x, width, art: size, height, reserve }: { page: Pag
         </View>
         <Txt variant="display" align="center" accessibilityRole="header">
           {a}
-          <Txt variant="display" style={{ fontFamily: font.semibold }}>{b}</Txt>
+          <Txt variant="display" style={{ fontFamily: font.bold }}>{b}</Txt>
           {c}
-          {d ? <Txt variant="display" style={{ fontFamily: font.semibold }}>{d}</Txt> : null}
+          {d ? <Txt variant="display" style={{ fontFamily: font.bold }}>{d}</Txt> : null}
         </Txt>
         <Txt variant="body" color="textSecondary" align="center" style={{ marginTop: 12 }}>{page.body}</Txt>
       </Animated.View>

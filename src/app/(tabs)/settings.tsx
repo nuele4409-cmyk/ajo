@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
 import { RowGroup, SettingsRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Divider, Txt } from '@/components/ui';
+import { Avatar, Card, Txt } from '@/components/ui';
+import { isFinished } from '@/domain/ajo';
 import { cap } from '@/domain/format';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
 
 export default function Settings() {
   const { pref } = useTheme();
-  const { data, setHideAmounts, eraseAll } = useStore();
+  const { data, today, organiserName, setHideAmounts, eraseAll } = useStore();
+  const active = data.groups.filter((g) => !isFinished(g, today)).length;
   const confirmReset = () => {
     const go = () => {
       eraseAll();
@@ -25,22 +28,33 @@ export default function Settings() {
   };
   return (
     <Screen>
-      <Txt variant="display" style={{ marginTop: 8 }}>Settings</Txt>
-      <Txt variant="caption" color="textSecondary">General</Txt>
-      <RowGroup>
+      <Txt variant="largeTitle" style={{ marginTop: 8 }}>Settings</Txt>
+      <Card radiusSize={28} padded={false} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 17 }}>
+        <Avatar name={organiserName ?? 'Organiser'} size={52} you />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variant="title" numberOfLines={1}>{organiserName ?? 'Organiser'}</Txt>
+          <Txt variant="caption" color="textSecondary">Organiser · {active} active {active === 1 ? 'group' : 'groups'}</Txt>
+        </View>
+      </Card>
+      <Section title="Security">
+        <SettingsRow icon="eyeOff" label="Hide Amounts" toggle={data.hideAmounts} onToggle={setHideAmounts} />
+      </Section>
+      <Section title="General">
         <SettingsRow icon="appearance" label="Appearance" value={cap(pref)} onPress={() => router.push('/appearance')} />
-        <Divider inset={62} />
-        <SettingsRow icon="eyeOff" label="Hide amounts" toggle={data.hideAmounts} onToggle={setHideAmounts} />
-      </RowGroup>
-      <Txt variant="caption" color="textSecondary">Data</Txt>
-      <RowGroup>
-        <SettingsRow icon="lock" label="Stored on this phone only" />
-        <Divider inset={62} />
-        <SettingsRow icon="trash" label="Erase all data" danger onPress={confirmReset} />
-      </RowGroup>
-      <View style={{ alignItems: 'center', paddingTop: 8 }}>
-        <Txt variant="caption" color="textTertiary">Ajo · organiser edition · v1.0.0</Txt>
-      </View>
+      </Section>
+      <Section title="Your data">
+        <SettingsRow icon="trash" label="Erase All Data" danger onPress={confirmReset} />
+      </Section>
+      <Txt variant="caption" color="textTertiary">Ajo keeps the record. It never holds or moves money.</Txt>
     </Screen>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: 16 }}>
+      <Txt variant="caption" color="textSecondary" style={{ marginLeft: 4, marginTop: 8 }}>{title}</Txt>
+      <RowGroup>{children}</RowGroup>
+    </View>
   );
 }

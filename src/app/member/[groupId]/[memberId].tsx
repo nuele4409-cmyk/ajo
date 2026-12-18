@@ -52,12 +52,12 @@ export default function MemberPage() {
   const statusFg = tone === 'good' ? 'textBrand' : tone === 'late' ? 'lateText' : 'textPrimary';
 
   // History: this member's payments and payout, newest first; plus what's still due this round.
-  type Row = { key: string; date: string; title: string; sub: string; amount: string; dir: 'in' | 'out' | 'due' };
+  type Row = { key: string; date: string; title: string; sub: string; amount: string; dir: 'in' | 'out' | 'due'; late?: boolean };
   const history: Row[] = [
-    ...data.payments.filter((p) => p.groupId === g.id && p.memberId === m.id).map((p) => ({ key: p.id, date: p.paidOn, title: `Round ${p.round}`, sub: `Paid ${relativeDay(p.paidOn, today)} · ${methodLabel[p.method]}${paidLateBy(g, p) ? ` · ${paidLateBy(g, p)} ${paidLateBy(g, p) === 1 ? 'day' : 'days'} late` : ''}`, amount: money(p.amount, { sign: true }), dir: 'in' as const })),
+    ...data.payments.filter((p) => p.groupId === g.id && p.memberId === m.id).map((p) => ({ key: p.id, date: p.paidOn, title: `Round ${p.round}`, sub: `Paid ${relativeDay(p.paidOn, today)} · ${paidLateBy(g, p) ? `${paidLateBy(g, p)} ${paidLateBy(g, p) === 1 ? 'day' : 'days'} late` : methodLabel[p.method]}`, amount: money(p.amount, { sign: true }), dir: 'in' as const })),
     ...data.payouts.filter((p) => p.groupId === g.id && p.memberId === m.id).map((p) => ({ key: p.id, date: p.paidOn, title: `Round ${p.round} payout`, sub: `Collected ${relativeDay(p.paidOn, today)} · ${methodLabel[p.method]}`, amount: money(-p.amount), dir: 'out' as const })),
   ].sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (started && now.left > 0) history.unshift({ key: 'due', date: now.dueDate, title: `Round ${r}`, sub: `Due ${shortDate(now.dueDate)} · ${now.daysLate ? 'not paid' : countdown(now.dueDate, today).toLowerCase()}`, amount: money(now.left), dir: 'due' });
+  if (started && now.left > 0) history.unshift({ key: 'due', date: now.dueDate, title: `Round ${r}`, sub: `Due ${shortDate(now.dueDate)} · ${now.daysLate ? 'not paid' : countdown(now.dueDate, today).toLowerCase()}`, amount: now.daysLate ? 'Owing' : money(now.left), dir: 'due', late: now.daysLate > 0 });
 
   const phone = m.phone?.replace(/\s/g, '');
   const reminder = `Hi ${firstName(m)}, a gentle reminder from ${g.name}: ${money(now.left)} for round ${r} is due ${shortDate(now.dueDate)}. Thank you!`;
@@ -107,7 +107,7 @@ export default function MemberPage() {
         {history.map((h, i) => (
           <View key={h.key}>
             {i > 0 && <Divider />}
-            <LedgerEntry title={h.title} sub={h.sub} amount={h.amount} direction={h.dir} />
+            <LedgerEntry title={h.title} sub={h.sub} amount={h.amount} direction={h.dir} late={h.late} />
           </View>
         ))}
       </Card>

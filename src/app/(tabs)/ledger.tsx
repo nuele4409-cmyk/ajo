@@ -9,7 +9,7 @@ import { Screen } from '@/components/screen';
 import { Card, Divider, Txt } from '@/components/ui';
 import { groupByDay, holding, ledger, memberById } from '@/domain/ajo';
 import { dayHeader } from '@/domain/dates';
-import { methodLabel } from '@/domain/format';
+import { methodLabel, shortName, share } from '@/domain/format';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
 
@@ -25,7 +25,7 @@ export default function Ledger() {
   const live = data.groups.filter((g) => holding(data, [g.id]).held > 0);
   return (
     <Screen>
-      <Txt variant="display" style={{ marginTop: 8 }}>Ledger</Txt>
+      <Txt variant="largeTitle" style={{ marginTop: 8 }}>Ledger</Txt>
       {data.payments.length + data.payouts.length === 0 ? (
         <EmptyState render="receipt" title="Nothing recorded yet" body="Payments and payouts you record show up here, newest first." />
       ) : (
@@ -33,9 +33,9 @@ export default function Ledger() {
           <Card glow style={{ gap: 4 }}>
             <Txt variant="caption" color="textSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
             <Txt variant="number40" color="textBrand">{money(h.held)}</Txt>
-            <Txt variant="caption" color="textSecondary">{live.map((g) => `${g.name.replace(/ Ajo$/, '')} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
+            <Txt variant="caption" color="textSecondary">{live.map((g) => `${shortName(g.name)} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
           </Card>
-          <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All' }, { value: 'in', label: 'Money in' }, { value: 'out', label: 'Payouts' }]} />
+          <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All Groups' }, { value: 'in', label: 'Money In' }, { value: 'out', label: 'Payouts' }]} />
         </>
       )}
       {days.slice(0, 20).map((d) => (
@@ -50,8 +50,8 @@ export default function Ledger() {
                   {i > 0 && <Divider />}
                   <LedgerEntry
                     direction={it.kind}
-                    title={it.kind === 'in' ? m?.name ?? 'Member' : `Payout to ${m?.name.split(' ')[0]}`}
-                    sub={`${g.name} · ${it.kind === 'in' ? methodLabel[it.payment.method] : `round ${it.round}`}`}
+                    title={m?.name ?? 'Member'}
+                    sub={`${shortName(g.name)} · ${it.kind === 'in' ? `${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout`}`}
                     amount={money(it.kind === 'in' ? it.amount : -it.amount, { sign: true })}
                   />
                 </View>

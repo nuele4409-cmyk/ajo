@@ -24,3 +24,15 @@ export function plural(n: number, one: string, many = one + 's') {
 }
 
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** "Ikeja Market Ajo" → "Ikeja Market" for tight rows; names that are only "X Ajo" stay whole. */
+export function shortName(groupName: string) {
+  const short = groupName.replace(/ Ajo$/, '');
+  return short.includes(' ') ? short : groupName;
+}
+
+/** " · Half" or " · Part" when a payment is less than the full contribution. */
+export function share(amount: number, full: number) {
+  if (amount >= full) return '';
+  return amount * 2 === full ? ' · Half' : ' · Part';
+}

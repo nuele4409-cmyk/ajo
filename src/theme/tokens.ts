@@ -81,6 +81,7 @@ export const font = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
 } as const;
 
 // Text styles: size / line-height multiplier / tracking in % of size (Figma values).
@@ -93,6 +94,7 @@ const ts = (family: string, size: number, lh: number, trackPct: number) => ({
 
 export const type = {
   display: ts(font.regular, 36, 1.1, -3),
+  largeTitle: ts(font.bold, 36, 1.1, -3),
   number40: ts(font.medium, 40, 1.1, -3),
   number28: ts(font.regular, 28, 1.1, -2),
   heading: ts(font.semibold, 20, 1.2, -2),

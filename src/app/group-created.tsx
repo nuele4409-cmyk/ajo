@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Image, Share, View } from 'react-native';
+import { Image, Share, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +10,7 @@ import { potSize, roundCount, roundInfo } from '@/domain/ajo';
 import { shortDate } from '@/domain/dates';
 import { displayName, naira } from '@/domain/format';
 import { useStore } from '@/store/store';
-import { font, springs } from '@/theme/tokens';
+import { springs } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
 
 const rise = (ms: number) => FadeInDown.delay(ms).springify().stiffness(springs.state.stiffness).damping(springs.state.damping);
@@ -20,6 +20,8 @@ export default function GroupCreated() {
   const { group } = useStore();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const hero = Math.min(257, Math.round((height - insets.top) * 0.3));
   const g = group(id);
 
   // The render drops in on a soft spring, like the Figma "Group created" enter sequence.
@@ -46,18 +48,18 @@ export default function GroupCreated() {
     Share.share({ message: `${g.name}: payout order\n${naira(g.amount)} each, ${often.toLowerCase()}. Pot ${naira(potSize(g))}.\n\n${order.join('\n')}\n\nRound 1 contributions are due ${shortDate(first.dueDate)}.` });
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top + 24, paddingHorizontal: 24, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
-      <Animated.View style={[{ alignItems: 'center', marginTop: 8 }, art]}>
-        <Image source={renders.cards} style={{ width: 200, height: 200 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+    <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top + 12, paddingHorizontal: 24, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
+      <Animated.View style={[{ alignItems: 'center' }, art]}>
+        <Image source={renders.cards} style={{ width: hero, height: hero }} resizeMode="contain" accessibilityIgnoresInvertColors />
       </Animated.View>
 
-      <Animated.View entering={rise(140)} style={{ alignItems: 'center', gap: 12, marginTop: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 28, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.hairline }}>
-          <Icon name="groups" size={14} color="textBrand" />
-          <Txt variant="micro">{often} · {roundCount(g)} members</Txt>
+      <Animated.View entering={rise(140)} style={{ alignItems: 'center', gap: 12, marginTop: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 33, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: colors.hairline }}>
+          <Icon name="groups" size={16} color="textBrand" />
+          <Txt variant="caption">{often} · {roundCount(g)} members</Txt>
         </View>
-        <Txt variant="display" align="center" accessibilityRole="header" style={{ fontSize: 40, lineHeight: 44, letterSpacing: -1.2 }}>
-          <Txt variant="display" style={{ fontSize: 40, lineHeight: 44, letterSpacing: -1.2, fontFamily: font.semibold }}>{g.name}</Txt>
+        <Txt variant="display" align="center" accessibilityRole="header">
+          <Txt variant="largeTitle">{g.name}</Txt>
           {'\nis ready.'}
         </Txt>
         <Txt variant="body" color="textSecondary" align="center">
@@ -65,7 +67,7 @@ export default function GroupCreated() {
         </Txt>
       </Animated.View>
 
-      <Animated.View entering={rise(240)} style={{ marginTop: 24 }}>
+      <Animated.View entering={rise(240)} style={{ marginTop: 16 }}>
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
             <Txt variant="caption" color="textSecondary">First payout</Txt>

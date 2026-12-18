@@ -7,13 +7,13 @@ import type { ReactNode } from 'react';
 
 // ---- Member row ----------------------------------------------------------
 
-export function MemberRow({ name, sub, you, right, onPress }: { name: string; sub: string; you?: boolean; right?: ReactNode; onPress?: () => void }) {
+export function MemberRow({ name, sub, you, right, onPress, plainName }: { name: string; sub: string; you?: boolean; right?: ReactNode; onPress?: () => void; plainName?: boolean }) {
   return (
     <Tap accessibilityRole="button" disabled={!onPress} onPress={onPress} scaleTo={0.98} style={{ height: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 }}>
       <Avatar name={name} you={you} />
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="label" numberOfLines={1}>
-          {you ? `${name} (You)` : name}
+          {you && !plainName ? `${name} (You)` : name}
         </Txt>
         <Txt variant="caption" color="textSecondary" numberOfLines={1}>
           {sub}
@@ -26,12 +26,15 @@ export function MemberRow({ name, sub, you, right, onPress }: { name: string; su
 
 // ---- Ledger entry -----------------------------------------------------------
 
-export function LedgerEntry({ title, sub, amount, direction, muted, onPress }: { title: string; sub: string; amount: string; direction: 'in' | 'out' | 'due'; muted?: boolean; onPress?: () => void }) {
+export function LedgerEntry({ title, sub, amount, direction, muted, late, onPress }: { title: string; sub: string; amount: string; direction: 'in' | 'out' | 'due'; muted?: boolean; late?: boolean; onPress?: () => void }) {
   const { colors } = useTheme();
+  const iconBg = late ? colors.lateTint : direction === 'out' ? colors.subtle : colors.brandTint;
+  const iconName = late ? 'calendar' : direction === 'out' ? 'arrowOut' : 'arrowIn';
+  const iconColor = late ? 'lateText' : direction === 'out' ? 'textPrimary' : 'textBrand';
   return (
     <Tap accessibilityRole="button" disabled={!onPress} onPress={onPress} scaleTo={0.98} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10 }}>
-      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: direction === 'out' ? colors.subtle : colors.brandTint, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={direction === 'out' ? 'arrowOut' : 'arrowIn'} size={18} color={direction === 'out' ? 'textPrimary' : 'textBrand'} />
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: iconBg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={iconName} size={18} color={iconColor} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="label" numberOfLines={1}>
@@ -41,7 +44,7 @@ export function LedgerEntry({ title, sub, amount, direction, muted, onPress }: {
           {sub}
         </Txt>
       </View>
-      <Txt variant="label" color={muted || direction === 'due' ? 'textSecondary' : direction === 'in' ? 'textBrand' : 'textPrimary'}>
+      <Txt variant="label" color={late ? 'lateText' : muted || direction === 'due' ? 'textSecondary' : direction === 'in' ? 'textBrand' : 'textPrimary'}>
         {amount}
       </Txt>
     </Tap>
@@ -78,18 +81,18 @@ export function SettingsRow({ icon, label, value, onPress, toggle, onToggle, dan
   const body = (
     <>
       {icon && (
-        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={20} color={danger ? 'lateText' : 'textPrimary'} bg="subtle" />
+        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: danger ? colors.lateTint : colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={18} color={danger ? 'lateText' : 'textPrimary'} bg={danger ? 'lateTint' : 'subtle'} />
         </View>
       )}
-      <Txt variant="label" color={danger ? 'lateText' : 'textPrimary'} style={{ flex: 1 }}>{label}</Txt>
-      {value !== undefined && <Txt variant="label" color="textSecondary">{value}</Txt>}
+      <Txt variant="body" color={danger ? 'lateText' : 'textPrimary'} style={{ flex: 1 }}>{label}</Txt>
+      {value !== undefined && <Txt variant="caption" color="textSecondary">{value}</Txt>}
       {toggle !== undefined && onToggle && <Switch value={toggle} onChange={onToggle} label={label} />}
       {check && <Icon name="check" size={20} color="textBrand" />}
       {onPress && toggle === undefined && check === undefined && <Icon name="chevronRight" size={18} color="textTertiary" />}
     </>
   );
-  const style = { minHeight: 56, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 14, paddingVertical: 10 };
+  const style = { minHeight: 56, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 12, paddingVertical: 10 };
   return onPress ? (
     <Tap accessibilityRole="button" onPress={onPress} scaleTo={0.98} style={style}>{body}</Tap>
   ) : (
@@ -99,5 +102,5 @@ export function SettingsRow({ icon, label, value, onPress, toggle, onToggle, dan
 
 export function RowGroup({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
-  return <View style={{ backgroundColor: colors.canvas, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, padding: 4, overflow: 'hidden' }}>{children}</View>;
+  return <View style={{ backgroundColor: colors.canvas, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, paddingVertical: 4, paddingHorizontal: 8, overflow: 'hidden' }}>{children}</View>;
 }

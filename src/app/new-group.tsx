@@ -134,7 +134,9 @@ export default function NewGroup() {
             <Field label="Each member pays" error={amountError}>
               <TextField value={grouped(amount)} onChangeText={(t) => setAmount(t.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9))} onBlur={() => setAmountLeft(true)} placeholder="₦20,000" prefix="₦" keyboardType="number-pad" error={!!amountError} testID="amount" accessibilityLabel="Each member pays, in naira" />
             </Field>
-            <ChoiceGroup<Often> label="How often" value={often} onChange={pickOften} options={[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }]} />
+            <Field label="How often">
+              <ChoiceGroup<Often> label="How often" value={often} onChange={pickOften} options={[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }]} />
+            </Field>
             <Field label="First payout" hint={scheduleHint(schedule)}>
               <PickerField
                 value={withYear(firstPayout)}
@@ -177,7 +179,7 @@ export default function NewGroup() {
                     setClash(null);
                   }
                 }}
-                placeholder="Name and phone number"
+                placeholder="Name or phone number"
                 error={!!entryError}
                 returnKeyType="done"
                 onSubmit={add}
@@ -264,13 +266,13 @@ export default function NewGroup() {
   );
 }
 
-/** Two-line headline: plain first line, semibold second, as in Figma ("Set up the / pot."). */
+/** Two-line headline: plain first line, bold second, as in Figma ("Set up the / pot."). */
 function Headline({ a, b }: { a: string; b: string }) {
   return (
-    <Txt variant="display" accessibilityRole="header" style={{ fontSize: 40, lineHeight: 44, letterSpacing: -1.2 }}>
+    <Txt variant="display" accessibilityRole="header">
       {a}
       {'\n'}
-      <Txt variant="display" style={{ fontSize: 40, lineHeight: 44, letterSpacing: -1.2, fontFamily: 'Inter_600SemiBold' }}>{b}</Txt>
+      <Txt variant="largeTitle">{b}</Txt>
     </Txt>
   );
 }

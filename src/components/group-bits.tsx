@@ -6,6 +6,7 @@ import { shortDate } from '@/domain/dates';
 import type { Group } from '@/domain/types';
 import { useTheme } from '@/theme/theme';
 import { renders } from './renders';
+import { Button, Txt } from './ui';
 
 export function owingLabel(o: MemberRound, money: (n: number) => string) {
   if (o.state === 'partial') return { sub: `Paid ${money(o.paid)} so far`, pill: `${money(o.left)} left`, tone: 'neutral' as const };
@@ -22,3 +23,19 @@ export function RenderTile({ render, size = 56 }: { render: Group['render']; siz
   );
 }
 
+
+/** First-run / empty screen: a render, a title, one line of help, and an optional action. */
+export function EmptyState({ render, title, body, action, onAction }: { render: Group['render']; title: string; body: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 10, paddingTop: 48, paddingHorizontal: 12 }}>
+      <Image source={renders[render]} style={{ width: 180, height: 180 }} contentFit="contain" accessibilityIgnoresInvertColors />
+      <Txt variant="title" align="center" accessibilityRole="header">{title}</Txt>
+      <Txt variant="body" color="textSecondary" align="center">{body}</Txt>
+      {action && onAction && (
+        <View style={{ marginTop: 12, minWidth: 180 }}>
+          <Button label={action} size="small" onPress={onAction} />
+        </View>
+      )}
+    </View>
+  );
+}

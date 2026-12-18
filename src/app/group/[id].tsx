@@ -55,7 +55,7 @@ export default function GroupPage() {
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Stat label="Round" value={`${shown} of ${roundCount(g)}`} />
+        <Stat label="Round" value={shown === 0 ? 'Not started' : `${shown} of ${roundCount(g)}`} />
         <Stat label={shown === 0 ? 'Starts' : 'Started'} value={dayMonth(roundInfo(g, 1).payoutDate)} />
         <Stat label="Ends" value={dayMonth(ends)} />
       </View>

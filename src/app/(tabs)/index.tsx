@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 
 import { Sheet } from '@/components/controls';
+import { EmptyState, RenderTile, owingLabel } from '@/components/group-bits';
 import { MemberRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Divider, Icon, Pill, SectionHeader, TickBar, Tap, Txt } from '@/components/ui';
@@ -12,7 +13,6 @@ import type { Group } from '@/domain/types';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
-import { owingLabel, RenderTile } from '@/components/group-bits';
 
 function greeting(d = new Date()) {
   const h = d.getHours();
@@ -20,13 +20,13 @@ function greeting(d = new Date()) {
 }
 
 export default function Home() {
-  const { data, today } = useStore();
+  const { data, today, organiserName } = useStore();
   const money = useMoney();
   const active = data.groups.filter((g) => !isFinished(g, today));
   const [groupId, setGroupId] = useState(active.find((g) => !g.sample)?.id ?? active[0]?.id);
   const [picking, setPicking] = useState(false);
   const g = data.groups.find((x) => x.id === groupId) ?? active[0];
-  const you = data.groups.flatMap((x) => x.members).find((m) => m.isYou);
+  const name = organiserName ?? 'Organiser';
 
   const view = (() => {
     if (!g) return null;
@@ -34,11 +34,28 @@ export default function Home() {
     return { r, info: roundInfo(g, r), sum: roundSummary(g, data.payments, r, today), shown: displayRound(g, data, today) };
   })();
 
+  const header = (count: number, onBell: () => void) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 }}>
+      <Avatar name={name} size={44} you />
+      <View style={{ flex: 1, gap: 1 }}>
+        <Txt variant="caption" color="textSecondary">{greeting()}</Txt>
+        <Txt variant="title">{name}</Txt>
+      </View>
+      <Bell count={count} onPress={onBell} />
+    </View>
+  );
+
   if (!g || !view) {
     return (
       <Screen>
-        <Txt variant="display">No groups yet</Txt>
-        <Button label="Start a group" kind="brand" onPress={() => {}} />
+        {header(0, () => router.push('/groups'))}
+        <EmptyState
+          render="pot"
+          title={organiserName ? `Welcome, ${organiserName.split(' ')[0]}` : 'Welcome'}
+          body="Set up your first group. You’ll see who has paid and who collects next, right here."
+          action="Create Group"
+          onAction={() => router.push('/new-group')}
+        />
       </Screen>
     );
   }
@@ -53,14 +70,7 @@ export default function Home() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 }}>
-        <Avatar name={you?.name ?? 'You'} size={44} you />
-        <View style={{ flex: 1, gap: 1 }}>
-          <Txt variant="caption" color="textSecondary">{greeting()}</Txt>
-          <Txt variant="title">{you?.name ?? 'Organiser'}</Txt>
-        </View>
-        <Bell count={lateCount} onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id, tab: 'members' } })} />
-      </View>
+      {header(lateCount, () => router.push({ pathname: '/group/[id]', params: { id: g.id, tab: 'members' } }))}
 
       <Card glow radiusSize={28} style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

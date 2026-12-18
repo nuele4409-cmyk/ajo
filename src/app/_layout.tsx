@@ -3,6 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StoreProvider } from '@/store/store';
@@ -20,6 +21,9 @@ function Navigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="record" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="recorded" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="new-group" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="group-created" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
     </ThemeProvider>
   );
@@ -32,12 +36,14 @@ export default function RootLayout() {
   }, [loaded]);
   if (!loaded) return null;
   return (
-    <SafeAreaProvider>
-      <AppThemeProvider>
-        <StoreProvider>
-          <Navigator />
-        </StoreProvider>
-      </AppThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AppThemeProvider>
+          <StoreProvider>
+            <Navigator />
+          </StoreProvider>
+        </AppThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

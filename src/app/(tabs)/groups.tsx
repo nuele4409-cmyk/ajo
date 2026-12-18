@@ -1,20 +1,30 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { RenderTile } from '@/components/group-bits';
+import { EmptyState, RenderTile } from '@/components/group-bits';
 import { Screen } from '@/components/screen';
-import { Button, Card, Pill, Tap, TickBar, Txt } from '@/components/ui';
+import { Button, Card, Icon, Pill, Tap, TickBar, Txt } from '@/components/ui';
 import { currentRound, displayRound, isFinished, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { countdown, shortDate } from '@/domain/dates';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
+import { useTheme } from '@/theme/theme';
 
 export default function Groups() {
   const { data, today } = useStore();
   const money = useMoney();
+  const { colors } = useTheme();
   return (
     <Screen>
-      <Txt variant="display" style={{ marginTop: 8 }}>Groups</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
+        <Txt variant="display" style={{ flex: 1 }}>Groups</Txt>
+        <Tap accessibilityRole="button" accessibilityLabel="New group" onPress={() => router.push('/new-group')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="plus" size={20} />
+        </Tap>
+      </View>
+      {data.groups.length === 0 && (
+        <EmptyState render="cards" title="No groups yet" body="Create your first ajo to track contributions and payouts in one place." action="Create Group" onAction={() => router.push('/new-group')} />
+      )}
       {data.groups.map((g) => {
         const r = Math.min(currentRound(g, today), roundCount(g));
         const s = roundSummary(g, data.payments, r, today);
@@ -41,8 +51,7 @@ export default function Groups() {
           </Tap>
         );
       })}
-      <Button label="New group" kind="brand" icon="plus" disabled onPress={() => {}} />
-      <Txt variant="caption" color="textSecondary" align="center">Creating groups comes in the next build step.</Txt>
+      {data.groups.length > 0 && <Button label="New group" kind="soft" icon="plus" onPress={() => router.push('/new-group')} />}
     </Screen>
   );
 }

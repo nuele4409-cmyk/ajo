@@ -57,4 +57,6 @@ export type AppData = {
   payments: Payment[];
   payouts: Payout[];
   hideAmounts: boolean;
+  onboarded?: boolean; // false until the organiser leaves the welcome screens (older saves count as onboarded)
+  organiser?: { name: string };
 };

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { ChoiceGroup } from '@/components/controls';
+import { EmptyState } from '@/components/group-bits';
 import { LedgerEntry } from '@/components/rows';
 import { Screen } from '@/components/screen';
 import { Card, Divider, Txt } from '@/components/ui';
@@ -25,12 +26,18 @@ export default function Ledger() {
   return (
     <Screen>
       <Txt variant="display" style={{ marginTop: 8 }}>Ledger</Txt>
-      <Card glow style={{ gap: 4 }}>
-        <Txt variant="caption" color="textSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
-        <Txt variant="number40" color="textBrand">{money(h.held)}</Txt>
-        <Txt variant="caption" color="textSecondary">{live.map((g) => `${g.name.replace(/ Ajo$/, '')} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
-      </Card>
-      <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All' }, { value: 'in', label: 'Money in' }, { value: 'out', label: 'Payouts' }]} />
+      {data.payments.length + data.payouts.length === 0 ? (
+        <EmptyState render="receipt" title="Nothing recorded yet" body="Payments and payouts you record show up here, newest first." />
+      ) : (
+        <>
+          <Card glow style={{ gap: 4 }}>
+            <Txt variant="caption" color="textSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
+            <Txt variant="number40" color="textBrand">{money(h.held)}</Txt>
+            <Txt variant="caption" color="textSecondary">{live.map((g) => `${g.name.replace(/ Ajo$/, '')} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
+          </Card>
+          <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All' }, { value: 'in', label: 'Money in' }, { value: 'out', label: 'Payouts' }]} />
+        </>
+      )}
       {days.slice(0, 20).map((d) => (
         <Animated.View key={d.date} layout={LinearTransition.springify().stiffness(439).damping(42)} style={{ gap: 8 }}>
           <Txt variant="caption" color="textSecondary">{dayHeader(d.date, today)}</Txt>

@@ -3,26 +3,50 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useId, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withDelay, withTiming, interpolateColor } from 'react-native-reanimated';
-import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
+import Svg, { Defs, Pattern, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { initials as toInitials } from '@/domain/format';
 import { useTheme } from '@/theme/theme';
-import { radius, springs, type, type Colors, type TypeName } from '@/theme/tokens';
+import { radius, sansFamily, springs, type, type Colors, type TypeName } from '@/theme/tokens';
 import { icons, type IconName } from './icons';
 
 // ---- Text ---------------------------------------------------------------
 
-type TxtProps = TextProps & { variant?: TypeName; color?: keyof Colors; align?: TextStyle['textAlign'] };
+type TxtProps = TextProps & { variant?: TypeName; color?: keyof Colors; align?: TextStyle['textAlign']; /** Lining figures of equal width, for money in lists. */ tabular?: boolean };
 
 /**
  * How far each style may grow with the phone's text size setting. Reading text grows the most;
  * big numbers and headlines grow less, so they still fit on one line.
  */
-const GROW: Record<TypeName, number> = { display: 1.25, largeTitle: 1.25, number40: 1.15, number28: 1.25, heading: 1.4, title: 1.5, status: 1.5, button: 1.35, buttonSmall: 1.35, body: 2, label: 1.6, caption: 1.8, micro: 1.8 };
+const GROW: Record<TypeName, number> = { display: 1.25, largeTitle: 1.25, number40: 1.15, number28: 1.25, heading: 1.4, title: 1.5, status: 1.5, button: 1.35, buttonSmall: 1.35, body: 2, label: 1.6, caption: 1.8, micro: 1.8, serifTitle: 1.3, serifNumber: 1.1, serifNumber40: 1.15, serifNumber28: 1.2, serifName: 1.3, serifItalic: 1.5 };
 
-export function Txt({ variant = 'body', color = 'textPrimary', align, style, maxFontSizeMultiplier, ...rest }: TxtProps) {
+export function Txt({ variant = 'body', color = 'textPrimary', align, tabular, style, maxFontSizeMultiplier, ...rest }: TxtProps) {
   const { colors } = useTheme();
-  return <Text {...rest} maxFontSizeMultiplier={maxFontSizeMultiplier ?? GROW[variant]} style={[type[variant], { color: colors[color], textAlign: align }, style]} />;
+  return <Text {...rest} maxFontSizeMultiplier={maxFontSizeMultiplier ?? GROW[variant]} style={[type[variant], { color: colors[color], textAlign: align }, tabular && TABULAR, style]} />;
+}
+
+const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
+
+/**
+ * A money figure set in a serif. Instrument Serif has no ₦ (most editorial serifs don't), so the currency
+ * sign and any other non-figure characters are drawn in the UI sans, a touch smaller so their weight
+ * sits with the serif figures. Use this for every serif amount.
+ */
+export function Amount({ value, variant = 'serifNumber', color = 'textPrimary', size, style, ...rest }: Omit<TxtProps, 'children'> & { value: string; size?: number }) {
+  const base = type[variant];
+  const fs = size ?? base.fontSize ?? 40;
+  const parts = value.split(/([^0-9.,\s]+)/).filter(Boolean);
+  return (
+    <Txt variant={variant} color={color} style={[size ? { fontSize: size, lineHeight: Math.round(size * 1.08) } : null, style]} {...rest}>
+      {parts.map((p, i) =>
+        /[0-9]/.test(p) || /^[.,\s]+$/.test(p) ? (
+          p
+        ) : (
+          <Text key={i} style={{ fontFamily: sansFamily, fontWeight: '400', fontSize: Math.round(fs * 0.78), letterSpacing: 0 }}>{p}</Text>
+        ),
+      )}
+    </Txt>
+  );
 }
 
 // ---- Icon ---------------------------------------------------------------
@@ -64,8 +88,8 @@ export function Tap({ children, style, scaleTo = 0.97, haptic, onPressIn, onPres
 
 // ---- Button ------------------------------------------------------------
 
-// 'lime' and 'onHero' sit on the forest-green hero cards.
-type ButtonStyle = 'primary' | 'brand' | 'soft' | 'ghost' | 'danger' | 'lime' | 'onHero';
+// 'lime', 'onHero' and 'frost' sit on the emerald hero cards. 'frost' is the quiet one: a frosted ghost pill.
+type ButtonStyle = 'primary' | 'brand' | 'soft' | 'ghost' | 'danger' | 'lime' | 'onHero' | 'frost';
 
 export function Button({ label, kind = 'primary', size = 'large', onPress, disabled, icon, flex, testID }: { label: string; kind?: ButtonStyle; size?: 'large' | 'small'; onPress?: () => void; disabled?: boolean; icon?: IconName; flex?: boolean; testID?: string }) {
   const { colors } = useTheme();
@@ -77,20 +101,20 @@ export function Button({ label, kind = 'primary', size = 'large', onPress, disab
   };
   // Disabled: a plain grey pill with readable grey text, rather than the whole button at 40% (unreadable in both modes).
   const g = disabled ? undefined : grad[kind];
-  const onHero = kind === 'lime' || kind === 'onHero';
+  const onHero = kind === 'lime' || kind === 'onHero' || kind === 'frost';
   const textColor: keyof Colors = disabled
     ? onHero ? 'heroTextSecondary' : 'textSecondary'
-    : kind === 'primary' ? 'textOnInverse' : kind === 'soft' ? 'textPrimary' : kind === 'ghost' ? 'textBrand' : kind === 'lime' ? 'textOnHeroLime' : kind === 'onHero' ? 'hero' : 'textOnDark';
+    : kind === 'primary' ? 'textOnInverse' : kind === 'soft' ? 'textPrimary' : kind === 'ghost' ? 'textBrand' : kind === 'lime' ? 'textOnHeroLime' : kind === 'onHero' ? 'hero' : kind === 'frost' ? 'heroText' : 'textOnDark';
   const fill = disabled
     ? onHero ? colors.heroTrack : kind === 'ghost' ? 'transparent' : colors.subtle
-    : kind === 'soft' ? colors.subtle : kind === 'lime' ? colors.heroLime : kind === 'onHero' ? colors.heroText : 'transparent';
+    : kind === 'soft' ? colors.subtle : kind === 'lime' ? colors.heroLime : kind === 'onHero' ? colors.heroText : kind === 'frost' ? colors.frostBg : 'transparent';
   const shadow: ViewStyle | undefined =
     kind === 'primary' || kind === 'brand'
       ? { shadowColor: kind === 'brand' ? colors.brand : '#000', shadowOpacity: kind === 'brand' ? 0.3 : 0.16, shadowRadius: size === 'large' ? 16 : 10, shadowOffset: { width: 0, height: size === 'large' ? 6 : 4 }, elevation: 4 }
       : undefined;
   return (
     <Tap testID={testID} accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} haptic style={[{ minHeight: h, borderRadius: radius.pill }, flex && { flex: 1 }, !disabled && shadow]}>
-      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: fill }]}>
+      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: fill }, kind === 'frost' && { borderWidth: 1, borderColor: colors.frostBorder }]}>
         {g && <LinearGradient colors={g} style={StyleSheet.absoluteFill} />}
       </View>
       <View style={{ flexGrow: 1, minHeight: h, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: size === 'large' ? 14 : 10, paddingVertical: 6 }}>
@@ -108,7 +132,7 @@ export function Button({ label, kind = 'primary', size = 'large', onPress, disab
 export function Card({ children, style, glow, padded = true, radiusSize = radius.card }: { children: ReactNode; style?: StyleProp<ViewStyle>; glow?: boolean; padded?: boolean; radiusSize?: number }) {
   const { colors } = useTheme();
   return (
-    <View style={[{ backgroundColor: colors.canvas, borderRadius: radiusSize, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, overflow: 'hidden' }, padded && { padding: 20 }, style]}>
+    <View style={[{ backgroundColor: colors.card, borderRadius: radiusSize, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, overflow: 'hidden' }, padded && { padding: 20 }, style]}>
       {glow && <Glow tint={colors.cardGlow} />}
       {children}
     </View>
@@ -145,13 +169,38 @@ function Glow({ tint }: { tint: string }) {
   );
 }
 
-/** The forest-green summary card, the same in light and dark. Text on it uses the hero* colours. */
+/**
+ * The emerald summary card, the same in light and dark: a diagonal gradient, a faint woven grain that
+ * echoes the basket render, and a brighter rim along the top edge. Text on it uses the hero* colours.
+ */
 export function HeroCard({ children, style, radiusSize = radius.hero }: { children: ReactNode; style?: StyleProp<ViewStyle>; radiusSize?: number }) {
   const { colors } = useTheme();
   return (
-    <View style={[{ backgroundColor: colors.hero, borderRadius: radiusSize, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', padding: 20 }, style]}>
-      <Glow tint="rgba(255,255,255,0.07)" />
+    <View style={[{ backgroundColor: colors.hero, borderRadius: radiusSize, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderTopColor: colors.heroRim, overflow: 'hidden', padding: 20 }, style]}>
+      <LinearGradient colors={[colors.heroStart, colors.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <Weave />
+      <Glow tint="rgba(255,255,255,0.06)" />
       {children}
+    </View>
+  );
+}
+
+/** Basket-weave grain at 3.5%: short over-under strands on a 12pt grid. */
+function Weave() {
+  const id = 'weave' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: 0.035 }]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id={id} width={12} height={12} patternUnits="userSpaceOnUse">
+            <Rect x={0} y={1} width={6} height={2} rx={1} fill="#ffffff" />
+            <Rect x={6} y={7} width={6} height={2} rx={1} fill="#ffffff" />
+            <Rect x={8} y={0} width={2} height={6} rx={1} fill="#ffffff" />
+            <Rect x={2} y={6} width={2} height={6} rx={1} fill="#ffffff" />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
     </View>
   );
 }

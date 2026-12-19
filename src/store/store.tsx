@@ -30,6 +30,8 @@ type Store = {
   today: string;
   group: (id: string) => Group | undefined;
   recordPayment: (p: Omit<Payment, 'id'>) => Payment;
+  /** One-tap "paid in full" from Home: records what is left with the member's usual method. Undo from the toast. */
+  markPaid: (groupId: string, memberId: string, round: number, amount: number) => void;
   recordPayout: (p: Omit<Payout, 'id'>) => Payout;
   removeRecord: (id: string) => void;
   /** Take an entry out of the totals. It stays in the ledger, marked. Undo from the toast. */
@@ -102,6 +104,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const rec = { ...p, id: newId('p') };
         update((d) => ({ ...d, payments: [...d.payments, rec] }));
         return rec;
+      },
+      markPaid: (groupId, memberId, round, amount) => {
+        const g = data.groups.find((x) => x.id === groupId);
+        const m = g?.members.find((x) => x.id === memberId);
+        if (!g || g.sample || !m || amount <= 0) return;
+        const last = [...data.payments].reverse().find((p) => p.groupId === groupId && p.memberId === memberId);
+        const rec: Payment = { id: newId('p'), groupId, memberId, round, amount, method: last?.method ?? 'cash', paidOn: today };
+        setNotice({ key: Date.now(), message: `Marked ${m.name} paid`, before: data });
+        update((d) => ({ ...d, payments: [...d.payments, rec] }));
       },
       recordPayout: (p) => {
         const rec = { ...p, id: newId('o') };

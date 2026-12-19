@@ -7,7 +7,7 @@ import { ChoiceGroup } from '@/components/controls';
 import { EmptyState } from '@/components/group-bits';
 import { LedgerEntry } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Card, HeroCard, Divider, Icon, Tap, Txt } from '@/components/ui';
+import { Amount, Card, HeroCard, Divider, Icon, Tap, Txt } from '@/components/ui';
 import { groupByDay, holding, ledger, memberById } from '@/domain/ajo';
 import { dayHeader } from '@/domain/dates';
 import { CANCEL_REASON } from '@/domain/entries';
@@ -43,7 +43,7 @@ export default function Ledger() {
         <>
           <HeroCard radiusSize={24} style={{ gap: 4 }}>
             <Txt variant="caption" color="heroTextSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
-            <Txt variant="number40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(h.held)}</Txt>
+            <Amount value={money(h.held)} variant="serifNumber40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} />
             <Txt variant="caption" color="heroTextSecondary">{live.map((g) => `${shortName(g.name)} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
           </HeroCard>
           <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All Groups' }, { value: 'in', label: 'Money In' }, { value: 'out', label: 'Payouts' }]} />

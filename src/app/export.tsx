@@ -59,7 +59,7 @@ export default function ExportLedger() {
         <ChoiceGroup<ExportFormat> label="Format" value={format} onChange={setFormat} options={[{ value: 'pdf', label: 'PDF' }, { value: 'csv', label: 'CSV · Excel' }]} />
       </Field>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.card, backgroundColor: colors.subtle, marginTop: 8 }}>
-        <View style={{ width: 44, height: 56, borderRadius: 6, backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.hairline, paddingHorizontal: 8, paddingTop: 9, gap: 5 }}>
+        <View style={{ width: 44, height: 56, borderRadius: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, paddingHorizontal: 8, paddingTop: 9, gap: 5 }}>
           <View style={{ height: 3, borderRadius: 2, backgroundColor: colors.brand }} />
           {[1, 0.8, 1, 0.6].map((w, i) => (
             <View key={i} style={{ height: 2.5, width: `${w * 100}%`, borderRadius: 2, backgroundColor: colors.tickEmpty }} />

@@ -107,5 +107,5 @@ export function SettingsRow({ icon, glyph, label, value, onPress, toggle, onTogg
 
 export function RowGroup({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
-  return <View style={{ backgroundColor: colors.canvas, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, paddingVertical: 4, paddingHorizontal: 8, overflow: 'hidden' }}>{children}</View>;
+  return <View style={{ backgroundColor: colors.card, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, paddingVertical: 4, paddingHorizontal: 8, overflow: 'hidden' }}>{children}</View>;
 }

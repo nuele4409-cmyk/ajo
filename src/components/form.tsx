@@ -47,7 +47,7 @@ type TextFieldProps = {
 export function TextField({ value, onChangeText, placeholder, error, prefix, keyboardType, onSubmit, onBlur, right, autoCapitalize = 'words', returnKeyType, inputRef, testID, accessibilityLabel }: TextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
-  const border = error ? colors.late : focused ? colors.brand : 'transparent';
+  const border = error ? colors.late : focused ? colors.textTertiary : 'transparent';
   return (
     <View style={{ minHeight: 52, borderRadius: radius.tile, backgroundColor: error ? colors.lateTint : colors.subtle, borderWidth: 1.5, borderColor: border, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: right ? 6 : 14 }}>
       {prefix && !!value && <Txt variant="body">{prefix}</Txt>}

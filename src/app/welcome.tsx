@@ -9,7 +9,7 @@ import { TextLink } from '@/components/passcode-pad';
 import { Button, Icon, Tap, Txt } from '@/components/ui';
 import type { IconName } from '@/components/icons';
 import { useStore } from '@/store/store';
-import { font } from '@/theme/tokens';
+import { serif, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
 
 // Figma spacing: button 56, 10 between buttons, 32 from the body text to the first button.
@@ -148,12 +148,15 @@ function PageView({ page, i, x, width, art: size, height, reserve }: { page: Pag
         </View>
         <Txt variant="display" align="center" accessibilityRole="header">
           {a}
-          <Txt variant="display" style={font.bold}>{b}</Txt>
+          <Txt variant="display" style={ACCENT}>{b}</Txt>
           {c}
-          {d ? <Txt variant="display" style={font.bold}>{d}</Txt> : null}
+          {d ? <Txt variant="display" style={ACCENT}>{d}</Txt> : null}
         </Txt>
         <Txt variant="body" color="textSecondary" align="center" style={{ marginTop: 12 }}>{page.body}</Txt>
       </Animated.View>
     </View>
   );
 }
+
+// The emphasised words in the serif italic, a touch larger so its smaller x-height sits level with the sans.
+const ACCENT = { fontFamily: serif.italic, fontWeight: 'normal', fontSize: Math.round((type.display.fontSize ?? 36) * 1.14), letterSpacing: -0.6 } as const;

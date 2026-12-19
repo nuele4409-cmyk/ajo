@@ -63,7 +63,7 @@ export default function ReceiptScreen() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 35, paddingTop: 26, paddingBottom: 200 + insets.bottom, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.springify().stiffness(439).damping(42)} style={{ width: '100%', maxWidth: 360, borderRadius: 24, boxShadow: '0 12px 32px rgba(0,0,0,0.08)' }}>
           {/* What gets captured as the image: no shadow, so the PNG has clean rounded corners. */}
-          <View ref={card} collapsable={false} accessible accessibilityLabel={receiptText(r)} style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: colors.canvas }}>
+          <View ref={card} collapsable={false} accessible accessibilityLabel={receiptText(r)} style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: colors.card }}>
             <LinearGradient colors={[colors.brandHi, colors.brand]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, gap: 2 }}>
               <Txt variant="label" color="textOnDark">{r.group}</Txt>
               <Txt variant="caption" color="textOnDark" style={{ opacity: 0.8 }}>{r.title}</Txt>

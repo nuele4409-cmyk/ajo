@@ -150,7 +150,7 @@ export function Sheet({ open, onClose, title, children, centerTitle }: { open: b
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, dim]}>
         <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
-      <Animated.View style={[{ position: 'absolute', left: 8, right: 8, bottom: 8, backgroundColor: colors.canvas, borderRadius: 32, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: 16 }, panel]}>
+      <Animated.View style={[{ position: 'absolute', left: 8, right: 8, bottom: 8, backgroundColor: colors.card, borderRadius: 32, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: 16 }, panel]}>
         <View style={{ alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: colors.dotInactive, marginBottom: 12 }} />
         <Txt variant={centerTitle ? 'title' : 'heading'} align={centerTitle ? 'center' : undefined} style={{ marginBottom: 12, paddingHorizontal: 4 }}>
           {title}

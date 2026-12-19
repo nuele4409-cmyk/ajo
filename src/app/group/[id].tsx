@@ -7,7 +7,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ChoiceGroup, NavBar, Segmented } from '@/components/controls';
 import { LedgerEntry, MemberRow, PayoutRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Avatar, Button, Card, Divider, HeroCard, Icon, SectionHeader, Tap, Txt } from '@/components/ui';
+import { Amount, Avatar, Button, Card, Divider, HeroCard, Icon, SectionHeader, Tap, Txt } from '@/components/ui';
 import { currentRound, displayRound, groupByDay, holding, ledger, memberById, payoutFor, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { countdown, dayHeader, dayMonth, relativeDay, shortDate } from '@/domain/dates';
 import { CANCEL_REASON } from '@/domain/entries';
@@ -74,7 +74,7 @@ export default function GroupPage() {
         <Image source={renders[g.render]} style={{ position: 'absolute', right: -19, top: -25, width: 176, height: 176 }} contentFit="contain" accessibilityIgnoresInvertColors />
         <View style={{ gap: 4 }}>
           <Txt variant="caption" color="heroTextSecondary">Pot per round</Txt>
-          <Txt variant="number40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ maxWidth: '62%' }}>{money(potSize(g))}</Txt>
+          <Amount value={money(potSize(g))} variant="serifNumber40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ maxWidth: '62%' }} />
           <Txt variant="caption" color="heroTextSecondary">{money(g.amount)} each · {freq}</Txt>
           <View style={{ height: 10 }} />
           <AvatarStack g={g} round={r} />
@@ -172,7 +172,7 @@ function LedgerTab({ g }: { g: Group }) {
       <HeroCard radiusSize={24} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <Txt variant="caption" color="heroTextSecondary">Holding now</Txt>
-          <Txt variant="number28" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(h.held)}</Txt>
+          <Amount value={money(h.held)} variant="serifNumber28" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} />
           <Txt variant="caption" color="heroTextSecondary">In {money(h.moneyIn)} · Out {money(h.moneyOut)}</Txt>
         </View>
         {h.moneyIn + h.moneyOut > 0 && <Button label="Export" kind="onHero" size="small" onPress={() => router.push({ pathname: '/export', params: { groupId: g.id } })} />}

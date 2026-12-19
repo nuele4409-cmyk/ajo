@@ -1,3 +1,4 @@
+import { InstrumentSerif_400Regular_Italic, InstrumentSerif_400Regular, useFonts } from '@expo-google-fonts/instrument-serif';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -19,7 +20,7 @@ function Navigator() {
   const { scheme, colors } = useTheme();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return (
-    <ThemeProvider value={{ ...base, colors: { ...base.colors, background: colors.canvas, card: colors.canvas, text: colors.textPrimary, border: colors.hairline, primary: colors.brand } }}>
+    <ThemeProvider value={{ ...base, colors: { ...base.colors, background: colors.canvas, card: colors.card, text: colors.textPrimary, border: colors.hairline, primary: colors.brand } }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: 'slide_from_right', gestureEnabled: true }}>
@@ -48,7 +49,10 @@ const isServer = () => false;
 
 export default function RootLayout() {
   // The web page is pre-rendered without the saved data; draw the app only once it runs in the browser.
-  const ready = useSyncExternalStore(noSubscribe, isClient, isServer);
+  const client = useSyncExternalStore(noSubscribe, isClient, isServer);
+  // The editorial serif is bundled with the app (Open Font License). If it fails, the app still opens in the system font.
+  const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic });
+  const ready = client && (fontsLoaded || !!fontError);
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);

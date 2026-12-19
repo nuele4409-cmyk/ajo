@@ -38,7 +38,7 @@ export default function Report() {
             placeholder="Round 5 shows the wrong date"
             placeholderTextColor={colors.textTertiary}
             selectionColor={colors.brand}
-            style={[type.body, { minHeight: 56, maxHeight: 180, borderRadius: radius.tile, borderWidth: 1.5, borderColor: focused ? colors.brand : 'transparent', backgroundColor: focused ? colors.canvas : colors.subtle, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14, color: colors.textPrimary, ...font.regular, textAlignVertical: 'top', outlineWidth: 0, outlineStyle: 'none' } as object]}
+            style={[type.body, { minHeight: 56, maxHeight: 180, borderRadius: radius.tile, borderWidth: 1.5, borderColor: focused ? colors.textTertiary : 'transparent', backgroundColor: focused ? colors.card : colors.subtle, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14, color: colors.textPrimary, ...font.regular, textAlignVertical: 'top', outlineWidth: 0, outlineStyle: 'none' } as object]}
           />
           <Txt variant="caption" color="textTertiary">{hasSupportWhatsApp ? 'We’ll reply on WhatsApp. ' : ''}Your ledger and members are never sent.</Txt>
         </View>

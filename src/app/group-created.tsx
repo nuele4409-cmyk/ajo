@@ -1,16 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Image, Share, useWindowDimensions, View } from 'react-native';
+import { Share, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { renders } from '@/components/renders';
 import { Button, Card, Divider, Icon, Txt } from '@/components/ui';
 import { potSize, roundCount, roundInfo } from '@/domain/ajo';
 import { shortDate } from '@/domain/dates';
 import { displayName, naira } from '@/domain/format';
 import { useStore } from '@/store/store';
-import { springs } from '@/theme/tokens';
+import { font, springs } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
 
 const rise = (ms: number) => FadeInDown.delay(ms).springify().stiffness(springs.state.stiffness).damping(springs.state.damping);
@@ -21,7 +20,7 @@ export default function GroupCreated() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const hero = Math.min(257, Math.round((height - insets.top) * 0.3));
+  const hero = Math.min(220, Math.round((height - insets.top) * 0.24));
   const g = group(id);
 
   // The render drops in on a soft spring, like the Figma "Group created" enter sequence.
@@ -49,8 +48,10 @@ export default function GroupCreated() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top + 12, paddingHorizontal: 24, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
+      {/* Content sits in the middle of the space above the buttons, so tall phones don't open a gap under the card. */}
+      <View style={{ flex: 1, justifyContent: 'center' }}>
       <Animated.View style={[{ alignItems: 'center' }, art]}>
-        <Image source={renders.cards} style={{ width: hero, height: hero }} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <ReadyArt size={hero} />
       </Animated.View>
 
       <Animated.View entering={rise(140)} style={{ alignItems: 'center', gap: 12, marginTop: 4 }}>
@@ -76,16 +77,34 @@ export default function GroupCreated() {
           <Divider inset={0} />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Txt variant="caption" color="textSecondary">Pot each round</Txt>
-            <Txt variant="caption" color="textBrand">{naira(potSize(g))}</Txt>
+            <Txt variant="caption" color="potValue" style={font.semibold}>{naira(potSize(g))}</Txt>
           </View>
         </Card>
       </Animated.View>
+      </View>
 
-      <View style={{ flex: 1 }} />
-      <Animated.View entering={rise(320)} style={{ gap: 10 }}>
+      <Animated.View entering={rise(320)} style={{ gap: 10, marginTop: 20 }}>
         <Button label="Share Payout Order" icon="share" onPress={share} />
         <Button label="Go to Group" kind="soft" onPress={() => router.replace({ pathname: '/group/[id]', params: { id: g.id } })} testID="go-to-group" />
       </Animated.View>
+    </View>
+  );
+}
+
+/**
+ * Slot for the "group is ready" illustration. Until a dedicated render exists it shows a simple
+ * forest-green badge with a lime check; swap the inside of this box for the new image later.
+ */
+function ReadyArt({ size }: { size: number }) {
+  const { colors } = useTheme();
+  const badge = Math.round(size * 0.52);
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityRole="image" accessibilityLabel="Group ready">
+      <View style={{ position: 'absolute', width: size * 0.92, height: size * 0.92, borderRadius: size, backgroundColor: colors.brandTint, opacity: 0.55 }} />
+      <View style={{ position: 'absolute', width: size * 0.7, height: size * 0.7, borderRadius: size, backgroundColor: colors.brandTint }} />
+      <View style={{ width: badge, height: badge, borderRadius: badge / 2, backgroundColor: colors.hero, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 10px 24px rgba(6,95,70,0.28)' }}>
+        <Icon name="check" size={Math.round(badge * 0.5)} color="heroLime" bg="hero" />
+      </View>
     </View>
   );
 }

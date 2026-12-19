@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/controls';
-import { EmptyState, RenderTile, owingLabel } from '@/components/group-bits';
+import { EmptyState, OwingPill, RenderTile, owingLabel } from '@/components/group-bits';
 import { MemberRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Avatar, Button, Card, Divider, Icon, Pill, SectionHeader, TickBar, Tap, Txt } from '@/components/ui';
+import { Avatar, Button, Card, Divider, HeroCard, Icon, Pill, SectionHeader, SegmentBar, TickBar, Tap, Txt } from '@/components/ui';
 import { currentRound, displayRound, isFinished, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { inbox, nowKey, unread } from '@/domain/alerts';
 import { countdown, shortDate } from '@/domain/dates';
@@ -54,7 +54,7 @@ export default function Home() {
 
   if (!g || !view) {
     return (
-      <Screen>
+      <Screen page>
         {header(newAlerts, openAlerts)}
         <EmptyState
           render="pot"
@@ -67,40 +67,40 @@ export default function Home() {
     );
   }
   const { info, sum, shown } = view;
-  const pct = sum.collected / sum.target;
 
   const remind = () => router.push({ pathname: '/remind', params: { groupId: g.id } });
 
   return (
-    <Screen>
+    <Screen page>
       {header(newAlerts, openAlerts)}
 
-      <Card glow radiusSize={28} style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Tap accessibilityRole="button" accessibilityLabel={`Switch group, ${g.name}`} onPress={() => setPicking(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Txt variant="label">{g.name}</Txt>
-            <Icon name="chevronDown" size={16} />
+      <HeroCard style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <Tap accessibilityRole="button" accessibilityLabel={`Switch group, ${g.name}`} onPress={() => setPicking(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
+            <Txt variant="label" color="heroText" numberOfLines={1} style={{ flexShrink: 1 }}>{g.name}</Txt>
+            <Icon name="chevronDown" size={16} color="heroText" bg="hero" />
           </Tap>
-          <Pill label={shown === 0 ? `Starts ${shortDate(roundInfo(g, 1).dueDate)}` : `Round ${shown} of ${roundCount(g)}`} />
+          <Pill tone="onHero" label={shown === 0 ? `Starts ${shortDate(roundInfo(g, 1).dueDate)}` : `Round ${shown} of ${roundCount(g)}`} />
         </View>
         <View style={{ height: 8 }} />
-        <Txt variant="caption" color="textSecondary">Collected this round</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <Txt variant="number40" color="textBrand">{money(sum.collected)}</Txt>
-          <Txt variant="body" color="textSecondary">of {money(potSize(g))}</Txt>
+        <Txt variant="caption" color="heroTextSecondary">Collected this round</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+          <Txt variant="number40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(sum.collected)}</Txt>
+          <Txt variant="body" color="heroTextSecondary">of {money(potSize(g))}</Txt>
         </View>
-        <View style={{ height: 6 }} />
-        <TickBar total={30} filled={Math.round(pct * 30)} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt variant="caption" color="textSecondary">{sum.paidInFull} of {roundCount(g)} paid in full</Txt>
-          {sum.owing.length > 0 && <Txt variant="caption" color="lateText">{sum.owing.length} still owing</Txt>}
+        <View style={{ height: 8 }} />
+        <SegmentBar total={g.members.length} filled={sum.paidInFull} />
+        <View style={{ height: 2 }} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+          <Txt variant="caption" color="heroTextSecondary">{sum.paidInFull} of {g.members.length} paid in full</Txt>
+          {sum.owing.length > 0 && <Txt variant="caption" color="heroOwing">{sum.owing.length} still owing</Txt>}
         </View>
         <View style={{ height: 10 }} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button label="Record Payment" size="small" flex disabled={g.sample} onPress={() => router.push({ pathname: '/record', params: { groupId: g.id } })} />
-          <Button label="Send Reminder" kind="soft" size="small" flex disabled={g.sample || sum.owing.length === 0} onPress={remind} />
+          <Button label="Record Payment" kind="lime" size="small" flex disabled={g.sample} onPress={() => router.push({ pathname: '/record', params: { groupId: g.id } })} />
+          <Button label="Send Reminder" kind="onHero" size="small" flex disabled={g.sample || sum.owing.length === 0} onPress={remind} />
         </View>
-      </Card>
+      </HeroCard>
 
       {info.recipient && (
         <Card padded={false} style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -123,7 +123,7 @@ export default function Home() {
               return (
                 <View key={o.member.id}>
                   {i > 0 && <Divider />}
-                  <MemberRow name={o.member.name} you={o.member.isYou} sub={l.sub} right={<Pill label={l.pill} tone={l.tone} />} onPress={() => router.push({ pathname: '/member/[groupId]/[memberId]', params: { groupId: g.id, memberId: o.member.id } })} />
+                  <MemberRow name={o.member.name} you={o.member.isYou} sub={l.sub} right={<OwingPill g={g} o={o} money={money} />} onPress={() => router.push({ pathname: '/member/[groupId]/[memberId]', params: { groupId: g.id, memberId: o.member.id } })} />
                 </View>
               );
             })}
@@ -153,10 +153,10 @@ export default function Home() {
 function Bell({ count, onPress }: { count: number; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Tap accessibilityRole="button" accessibilityLabel={count ? `Notifications, ${count} new` : 'Notifications'} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name="bell" size={22} />
+    <Tap accessibilityRole="button" accessibilityLabel={count ? `Notifications, ${count} new` : 'Notifications'} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="bell" size={22} bg="raised" />
       {count > 0 && (
-        <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger, borderWidth: 2, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+        <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger, borderWidth: 2, borderColor: colors.page, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
           <Txt variant="micro" color="textOnDark">{count}</Txt>
         </View>
       )}

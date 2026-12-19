@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withDelay, withTiming, interpolateColor } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
@@ -64,7 +64,8 @@ export function Tap({ children, style, scaleTo = 0.97, haptic, onPressIn, onPres
 
 // ---- Button ------------------------------------------------------------
 
-type ButtonStyle = 'primary' | 'brand' | 'soft' | 'ghost' | 'danger';
+// 'lime' and 'onHero' sit on the forest-green hero cards.
+type ButtonStyle = 'primary' | 'brand' | 'soft' | 'ghost' | 'danger' | 'lime' | 'onHero';
 
 export function Button({ label, kind = 'primary', size = 'large', onPress, disabled, icon, flex, testID }: { label: string; kind?: ButtonStyle; size?: 'large' | 'small'; onPress?: () => void; disabled?: boolean; icon?: IconName; flex?: boolean; testID?: string }) {
   const { colors } = useTheme();
@@ -76,17 +77,23 @@ export function Button({ label, kind = 'primary', size = 'large', onPress, disab
   };
   // Disabled: a plain grey pill with readable grey text, rather than the whole button at 40% (unreadable in both modes).
   const g = disabled ? undefined : grad[kind];
-  const textColor: keyof Colors = disabled ? 'textSecondary' : kind === 'primary' ? 'textOnInverse' : kind === 'soft' ? 'textPrimary' : kind === 'ghost' ? 'textBrand' : 'textOnDark';
+  const onHero = kind === 'lime' || kind === 'onHero';
+  const textColor: keyof Colors = disabled
+    ? onHero ? 'heroTextSecondary' : 'textSecondary'
+    : kind === 'primary' ? 'textOnInverse' : kind === 'soft' ? 'textPrimary' : kind === 'ghost' ? 'textBrand' : kind === 'lime' ? 'textOnHeroLime' : kind === 'onHero' ? 'hero' : 'textOnDark';
+  const fill = disabled
+    ? onHero ? colors.heroTrack : kind === 'ghost' ? 'transparent' : colors.subtle
+    : kind === 'soft' ? colors.subtle : kind === 'lime' ? colors.heroLime : kind === 'onHero' ? colors.heroText : 'transparent';
   const shadow: ViewStyle | undefined =
     kind === 'primary' || kind === 'brand'
       ? { shadowColor: kind === 'brand' ? colors.brand : '#000', shadowOpacity: kind === 'brand' ? 0.3 : 0.16, shadowRadius: size === 'large' ? 16 : 10, shadowOffset: { width: 0, height: size === 'large' ? 6 : 4 }, elevation: 4 }
       : undefined;
   return (
     <Tap testID={testID} accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} haptic style={[{ minHeight: h, borderRadius: radius.pill }, flex && { flex: 1 }, !disabled && shadow]}>
-      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: disabled ? (kind === 'ghost' ? 'transparent' : colors.subtle) : kind === 'soft' ? colors.subtle : 'transparent' }]}>
+      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: fill }]}>
         {g && <LinearGradient colors={g} style={StyleSheet.absoluteFill} />}
       </View>
-      <View style={{ flexGrow: 1, minHeight: h, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 6 }}>
+      <View style={{ flexGrow: 1, minHeight: h, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: size === 'large' ? 14 : 10, paddingVertical: 6 }}>
         {icon && <Icon name={icon} size={20} color={textColor} />}
         <Txt variant={size === 'large' ? 'button' : 'buttonSmall'} color={textColor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {label}
@@ -102,27 +109,89 @@ export function Card({ children, style, glow, padded = true, radiusSize = radius
   const { colors } = useTheme();
   return (
     <View style={[{ backgroundColor: colors.canvas, borderRadius: radiusSize, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, overflow: 'hidden' }, padded && { padding: 20 }, style]}>
-      {glow && <Glow />}
+      {glow && <Glow tint={colors.cardGlow} />}
       {children}
     </View>
   );
 }
 
-function Glow() {
-  const { colors } = useTheme();
+/** Splits 'rgba(r,g,b,a)' into a solid colour and an opacity. */
+function splitAlpha(c: string) {
+  const m = c.match(/^rgba?\(([^)]+)\)$/);
+  if (!m) return { color: c, opacity: 1 };
+  const [r, g, b, a = '1'] = m[1].split(',').map((x) => x.trim());
+  return { color: `rgb(${r},${g},${b})`, opacity: Number(a) };
+}
+
+/**
+ * Soft corner light. Phones ignore the alpha inside an rgba stopColor and paint the colour solid
+ * (that turned these cards bright mint), so the alpha goes in stopOpacity instead.
+ */
+function Glow({ tint }: { tint: string }) {
+  const id = 'glow' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const { color, opacity } = splitAlpha(tint);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%">
         <Defs>
-          <RadialGradient id="g" cx="92%" cy="-8%" r="80%" gradientUnits="objectBoundingBox">
-            <Stop offset="0" stopColor={colors.cardGlow} />
-            <Stop offset="1" stopColor={colors.cardGlowClear} />
+          <RadialGradient id={id} cx="92%" cy="-8%" r="80%" gradientUnits="objectBoundingBox">
+            <Stop offset="0" stopColor={color} stopOpacity={opacity} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#g)" />
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
     </View>
   );
+}
+
+/** The forest-green summary card, the same in light and dark. Text on it uses the hero* colours. */
+export function HeroCard({ children, style, radiusSize = radius.hero }: { children: ReactNode; style?: StyleProp<ViewStyle>; radiusSize?: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[{ backgroundColor: colors.hero, borderRadius: radiusSize, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', padding: 20 }, style]}>
+      <Glow tint="rgba(255,255,255,0.07)" />
+      {children}
+    </View>
+  );
+}
+
+// ---- Segment bar: one pill per member on the hero card -------------------------
+
+/** Up to 20 members get one segment each; bigger rounds get a continuous track. */
+export function SegmentBar({ total, filled, height = 8 }: { total: number; filled: number; height?: number }) {
+  const { colors } = useTheme();
+  const n = Math.max(0, Math.min(filled, total));
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withTiming(total ? n / total : 0, { duration: 420 });
+  }, [n, total, p]);
+  const bar = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={`${n} of ${total} paid in full`} accessibilityValue={{ min: 0, max: total, now: n }}>
+      {total <= 20 ? (
+        <View style={{ flexDirection: 'row', gap: total > 12 ? 4 : 6 }}>
+          {Array.from({ length: total }, (_, i) => (
+            <Segment key={i} on={i < n} index={i} h={height} />
+          ))}
+        </View>
+      ) : (
+        <View style={{ height, borderRadius: height / 2, backgroundColor: colors.heroTrack, overflow: 'hidden' }}>
+          <Animated.View style={[{ height, borderRadius: height / 2, backgroundColor: colors.heroLime }, bar]} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Segment({ on, index, h }: { on: boolean; index: number; h: number }) {
+  const { colors } = useTheme();
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(index * 30, withTiming(on ? 1 : 0, { duration: 240 }));
+  }, [on, index, p]);
+  const a = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(p.value, [0, 1], [colors.heroTrack, colors.heroLime]) }));
+  return <Animated.View style={[{ flex: 1, height: h, borderRadius: h / 2 }, a]} />;
 }
 
 // ---- Tick bar: the app's progress signature -------------------------------
@@ -165,13 +234,17 @@ export function Avatar({ name, size = 40, you, tone = 'tint' }: { name: string; 
 
 // ---- Pill -----------------------------------------------------------------
 
-export function Pill({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'late' | 'lime' | 'brand' }) {
+export type PillTone = 'neutral' | 'late' | 'lime' | 'brand' | 'warm' | 'onHero';
+
+export function Pill({ label, tone = 'neutral' }: { label: string; tone?: PillTone }) {
   const { colors } = useTheme();
   const map = {
     neutral: [colors.subtle, 'textSecondary'],
     late: [colors.lateTint, 'lateText'],
     lime: [colors.lime, 'textOnLime'],
     brand: [colors.brandTint, 'textBrand'],
+    warm: [colors.warnTint, 'warnText'],
+    onHero: [colors.heroText, 'hero'],
   } as const;
   const [bg, fg] = map[tone];
   return (
@@ -190,7 +263,7 @@ export function Divider({ inset = 64 }: { inset?: number }) {
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.hairline, marginLeft: inset, marginRight: 12 }} />;
 }
 
-// ---- Section header ("Still to pay   View all ››") --------------------------
+// ---- Section header ("Still to pay   View all ›") ---------------------------
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
@@ -201,7 +274,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
           <Txt variant="caption" color="textSecondary">
             {action}
           </Txt>
-          <Icon name="chevronsRight" size={14} color="textSecondary" />
+          <Icon name="chevronRight" size={14} color="textSecondary" />
         </Tap>
       )}
     </View>

@@ -7,7 +7,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ChoiceGroup, NavBar, Segmented } from '@/components/controls';
 import { LedgerEntry, MemberRow, PayoutRow } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Avatar, Button, Card, Divider, Icon, Pill, SectionHeader, Tap, Txt } from '@/components/ui';
+import { Avatar, Button, Card, Divider, HeroCard, Icon, SectionHeader, Tap, Txt } from '@/components/ui';
 import { currentRound, displayRound, groupByDay, holding, ledger, memberById, payoutFor, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { countdown, dayHeader, dayMonth, relativeDay, shortDate } from '@/domain/dates';
 import { CANCEL_REASON } from '@/domain/entries';
@@ -16,7 +16,7 @@ import type { Group } from '@/domain/types';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
-import { owingLabel } from '@/components/group-bits';
+import { OwingPill, owingLabel } from '@/components/group-bits';
 import { renders } from '@/components/renders';
 
 type Tab = 'members' | 'payout' | 'ledger';
@@ -70,17 +70,17 @@ export default function GroupPage() {
         </View>
       }
     >
-      <Card glow radiusSize={28}>
+      <HeroCard>
         <Image source={renders[g.render]} style={{ position: 'absolute', right: -19, top: -25, width: 176, height: 176 }} contentFit="contain" accessibilityIgnoresInvertColors />
         <View style={{ gap: 4 }}>
-          <Txt variant="caption" color="textSecondary">Pot per round</Txt>
-          <Txt variant="number40" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(potSize(g))}</Txt>
-          <Txt variant="caption" color="textSecondary">{money(g.amount)} each · {freq}</Txt>
+          <Txt variant="caption" color="heroTextSecondary">Pot per round</Txt>
+          <Txt variant="number40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ maxWidth: '62%' }}>{money(potSize(g))}</Txt>
+          <Txt variant="caption" color="heroTextSecondary">{money(g.amount)} each · {freq}</Txt>
           <View style={{ height: 10 }} />
           <AvatarStack g={g} round={r} />
-          <Txt variant="caption" color="textSecondary">{g.members.length} members</Txt>
+          <Txt variant="caption" color="heroTextSecondary">{g.members.length} members</Txt>
         </View>
-      </Card>
+      </HeroCard>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Stat label="Round" value={shown === 0 ? 'Not started' : `${shown} of ${roundCount(g)}`} />
@@ -129,7 +129,7 @@ function MembersTab({ g, round, show, onShow, onOpen }: { g: Group; round: numbe
               return (
                 <View key={o.member.id}>
                   {i > 0 && <Divider />}
-                  <MemberRow name={o.member.name} you={o.member.isYou} sub={l.sub} right={<Pill label={l.pill} tone={l.tone} />} onPress={() => onOpen(o.member.id)} />
+                  <MemberRow name={o.member.name} you={o.member.isYou} sub={l.sub} right={<OwingPill g={g} o={o} money={money} />} onPress={() => onOpen(o.member.id)} />
                 </View>
               );
             })}
@@ -169,14 +169,14 @@ function LedgerTab({ g }: { g: Group }) {
   const days = groupByDay(ledger(data, [g.id], { cancelled: true }).filter((i) => f === 'all' || i.kind === f));
   return (
     <>
-      <Card glow style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <HeroCard radiusSize={24} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <Txt variant="caption" color="textSecondary">Holding now</Txt>
-          <Txt variant="number28" color="textBrand">{money(h.held)}</Txt>
-          <Txt variant="caption" color="textSecondary">In {money(h.moneyIn)} · Out {money(h.moneyOut)}</Txt>
+          <Txt variant="caption" color="heroTextSecondary">Holding now</Txt>
+          <Txt variant="number28" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(h.held)}</Txt>
+          <Txt variant="caption" color="heroTextSecondary">In {money(h.moneyIn)} · Out {money(h.moneyOut)}</Txt>
         </View>
-        {h.moneyIn + h.moneyOut > 0 && <Button label="Export" kind="soft" size="small" onPress={() => router.push({ pathname: '/export', params: { groupId: g.id } })} />}
-      </Card>
+        {h.moneyIn + h.moneyOut > 0 && <Button label="Export" kind="onHero" size="small" onPress={() => router.push({ pathname: '/export', params: { groupId: g.id } })} />}
+      </HeroCard>
       <ChoiceGroup<Flow> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All' }, { value: 'in', label: 'Money in' }, { value: 'out', label: 'Payouts' }]} />
       {days.length === 0 && <Txt variant="body" color="textSecondary" align="center" style={{ paddingVertical: 24 }}>{f === 'out' ? 'No payouts yet.' : 'Nothing recorded yet. Payments show here as you record them.'}</Txt>}
       {days.map((d) => (
@@ -217,6 +217,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function AvatarStack({ g, round }: { g: Group; round: number }) {
   const { data, today } = useStore();
+  const { colors } = useTheme();
   const owing = roundSummary(g, data.payments, round, today).owing.map((o) => o.member.id);
   const first = [g.members.find((m) => m.isYou)?.id, roundInfo(g, round).recipient?.id, ...owing];
   const ordered = [...g.members].sort((a, b) => rank(first, a.id) - rank(first, b.id));
@@ -225,12 +226,12 @@ function AvatarStack({ g, round }: { g: Group; round: number }) {
   return (
     <View style={{ flexDirection: 'row' }}>
       {shown.map((m, i) => (
-        <View key={m.id} style={{ marginLeft: i ? -4 : 0 }}>
+        <View key={m.id} style={{ marginLeft: i ? -6 : 0, borderRadius: 17, borderWidth: 2, borderColor: colors.hero }}>
           <Avatar name={m.name} size={30} you={m.isYou} />
         </View>
       ))}
       {more > 0 && (
-        <View style={{ marginLeft: -4 }}>
+        <View style={{ marginLeft: -6, borderRadius: 17, borderWidth: 2, borderColor: colors.hero }}>
           <MoreBubble n={more} />
         </View>
       )}
@@ -246,8 +247,8 @@ function rank(first: (string | undefined)[], id: string) {
 function MoreBubble({ n }: { n: number }) {
   const { colors } = useTheme();
   return (
-    <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brand }}>
-      <Txt variant="micro" color="textOnDark">+{n}</Txt>
+    <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.heroLime }}>
+      <Txt variant="micro" color="textOnHeroLime">+{n}</Txt>
     </View>
   );
 }

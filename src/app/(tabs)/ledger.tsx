@@ -7,7 +7,7 @@ import { ChoiceGroup } from '@/components/controls';
 import { EmptyState } from '@/components/group-bits';
 import { LedgerEntry } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Card, Divider, Icon, Tap, Txt } from '@/components/ui';
+import { Card, HeroCard, Divider, Icon, Tap, Txt } from '@/components/ui';
 import { groupByDay, holding, ledger, memberById } from '@/domain/ajo';
 import { dayHeader } from '@/domain/dates';
 import { CANCEL_REASON } from '@/domain/entries';
@@ -41,11 +41,11 @@ export default function Ledger() {
         <EmptyState render="receipt" title="Nothing recorded yet" body="Payments and payouts you record show up here, newest first." />
       ) : (
         <>
-          <Card glow style={{ gap: 4 }}>
-            <Txt variant="caption" color="textSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
-            <Txt variant="number40" color="textBrand">{money(h.held)}</Txt>
-            <Txt variant="caption" color="textSecondary">{live.map((g) => `${shortName(g.name)} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
-          </Card>
+          <HeroCard radiusSize={24} style={{ gap: 4 }}>
+            <Txt variant="caption" color="heroTextSecondary">Holding across {live.length} {live.length === 1 ? 'group' : 'groups'}</Txt>
+            <Txt variant="number40" color="heroText" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(h.held)}</Txt>
+            <Txt variant="caption" color="heroTextSecondary">{live.map((g) => `${shortName(g.name)} ${money(holding(data, [g.id]).held)}`).join(' · ')}</Txt>
+          </HeroCard>
           <ChoiceGroup<Filter> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All Groups' }, { value: 'in', label: 'Money In' }, { value: 'out', label: 'Payouts' }]} />
         </>
       )}

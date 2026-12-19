@@ -5,19 +5,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme';
 
-/** A scrolling screen with the canvas background and a soft fade where content meets bottom chrome. */
-export function Screen({ children, header, footer, bottomSpace = 140, fade = true }: { children: ReactNode; header?: ReactNode; footer?: ReactNode; bottomSpace?: number; fade?: boolean }) {
+/**
+ * A scrolling screen with a soft fade where content meets bottom chrome (the floating tab bar or a
+ * footer button). The fade is fully solid from the bottom up past the top of that chrome, so nothing
+ * scrolling underneath can peek out around its rounded corners.
+ * `page` uses the soft grey page colour so white cards lift off it (Home).
+ */
+export function Screen({ children, header, footer, bottomSpace = 140, fade = true, page = false }: { children: ReactNode; header?: ReactNode; footer?: ReactNode; bottomSpace?: number; fade?: boolean; page?: boolean }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const bg = page ? colors.page : colors.canvas;
+  const clear = page ? colors.pageClear : colors.canvasClear;
+  // Chrome tops out about 72pt above the bottom inset (64pt tab bar or 56pt button plus their offsets).
+  const solid = Math.max(insets.bottom, 16) + 76;
+  const height = solid + 36;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top }}>
       {header}
       <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomSpace + insets.bottom, gap: 16 }} showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
-      {fade && (
-        <LinearGradient pointerEvents="none" colors={[colors.canvasClear, colors.canvas, colors.canvas]} locations={[0, 0.6, 1]} style={[styles.fade, { height: 110 + insets.bottom }]} />
-      )}
+      {fade && <LinearGradient pointerEvents="none" colors={[clear, bg, bg]} locations={[0, 36 / height, 1]} style={[styles.fade, { height }]} />}
       {footer && <View style={{ position: 'absolute', left: 20, right: 20, bottom: Math.max(insets.bottom, 16) + 8 }}>{footer}</View>}
     </View>
   );

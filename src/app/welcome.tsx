@@ -23,7 +23,7 @@ type Page = { render: keyof typeof renders; icon: IconName; tag: string; title: 
 // Headline as [plain, bold, plain, bold-or-empty] so one word per line carries the weight, as in Figma.
 const PAGES: Page[] = [
   { render: 'pot', icon: 'naira', tag: 'Group savings', title: ['Your ', 'ajo', ',\nfinally ', 'sorted.'], body: 'Track every contribution and every payout for your ajo, esusu or thrift group.' },
-  { render: 'receipt', icon: 'check', tag: 'Contributions', title: ['Every ', 'naira', ',\n', 'accounted for.'], body: 'Mark who paid in a couple of taps, so nobody argues later about who gave what.' },
+  { render: 'receipt', icon: 'check', tag: 'Contributions', title: ['Every ', 'naira', ',\naccounted for.', ''], body: 'Mark who paid in a couple of taps, so nobody argues later about who gave what.' },
   { render: 'ring', icon: 'swap', tag: 'Payout order', title: ['Everyone knows\nwhose ', 'turn', ' it is.', ''], body: 'Set the order once or draw it at random. Collection day shows who is next.' },
   { render: 'cards', icon: 'person', tag: 'Organiser mode', title: ['Start your\n', 'first', ' group.', ''], body: 'Your ledger stays on this phone. No accounts, no bank logins.' },
 ];

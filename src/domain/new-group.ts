@@ -63,7 +63,7 @@ export type ParsedMember = { name: string; phone?: string } | { error: string };
  */
 export function parseMemberInput(text: string, members: Pick<Member, 'name' | 'phone'>[]): ParsedMember {
   const t = text.trim().replace(/\s+/g, ' ');
-  if (!t) return { error: 'Type a name, then the phone number if you have it.' };
+  if (!t) return { error: 'Type a name first, e.g. Funke 0803 412 7781.' };
   const m = t.match(/^(.*?)[\s,]*(\+?\d[\d\s-]{6,})$/);
   const name = (m ? m[1] : t).trim().replace(/[,\s]+$/, '');
   const phone = m ? m[2].trim() : undefined;

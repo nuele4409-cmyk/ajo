@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Divider, Txt } from '@/components/ui';
 import { currentRound, memberById, memberRound, memberStats, paidLateBy, roundCount, roundInfo } from '@/domain/ajo';
 import { countdown, relativeDay, shortDate } from '@/domain/dates';
+import { CANCEL_REASON } from '@/domain/entries';
 import { cap, displayName, firstName, methodLabel } from '@/domain/format';
 import { reminderMessage, whatsAppUrl } from '@/domain/remind';
 import { useMoney } from '@/store/hooks';
@@ -53,10 +54,11 @@ export default function MemberPage() {
   const statusFg = tone === 'good' ? 'textBrand' : tone === 'late' ? 'lateText' : 'textPrimary';
 
   // History: this member's payments and payout, newest first; plus what's still due this round.
-  type Row = { key: string; date: string; title: string; sub: string; amount: string; dir: 'in' | 'out' | 'due'; late?: boolean };
+  type Row = { key: string; date: string; title: string; sub: string; amount: string; dir: 'in' | 'out' | 'due'; late?: boolean; struck?: boolean };
   const history: Row[] = [
     ...data.payments.filter((p) => p.groupId === g.id && p.memberId === m.id).map((p) => ({ key: p.id, date: p.paidOn, title: `Round ${p.round}`, sub: `Paid ${relativeDay(p.paidOn, today)} · ${paidLateBy(g, p) ? `${paidLateBy(g, p)} ${paidLateBy(g, p) === 1 ? 'day' : 'days'} late` : methodLabel[p.method]}`, amount: money(p.amount, { sign: true }), dir: 'in' as const })),
     ...data.payouts.filter((p) => p.groupId === g.id && p.memberId === m.id).map((p) => ({ key: p.id, date: p.paidOn, title: `Round ${p.round} payout`, sub: `Collected ${relativeDay(p.paidOn, today)} · ${methodLabel[p.method]}`, amount: money(-p.amount), dir: 'out' as const })),
+    ...(data.cancelled ?? []).filter((c) => c.record.groupId === g.id && c.record.memberId === m.id).map((c) => ({ key: c.record.id, date: c.record.paidOn, title: c.kind === 'in' ? `Round ${c.record.round}` : `Round ${c.record.round} payout`, sub: CANCEL_REASON[c.reason], amount: money(c.kind === 'in' ? c.record.amount : -c.record.amount, { sign: c.kind === 'in' }), dir: c.kind, struck: true })),
   ].sort((a, b) => (a.date < b.date ? 1 : -1));
   if (started && now.left > 0) history.unshift({ key: 'due', date: now.dueDate, title: `Round ${r}`, sub: `Due ${shortDate(now.dueDate)} · ${now.daysLate ? 'not paid' : countdown(now.dueDate, today).toLowerCase()}`, amount: now.daysLate ? 'Owing' : money(now.left), dir: 'due', late: now.daysLate > 0 });
 
@@ -108,7 +110,7 @@ export default function MemberPage() {
         {history.map((h, i) => (
           <View key={h.key}>
             {i > 0 && <Divider />}
-            <LedgerEntry title={h.title} sub={h.sub} amount={h.amount} direction={h.dir} late={h.late} onPress={h.key === 'due' ? undefined : () => router.push({ pathname: '/receipt', params: { id: h.key } })} />
+            <LedgerEntry title={h.title} sub={h.sub} amount={h.amount} direction={h.dir} late={h.late} struck={h.struck} onPress={h.key === 'due' ? undefined : () => router.push({ pathname: '/entry', params: { id: h.key } })} />
           </View>
         ))}
       </Card>

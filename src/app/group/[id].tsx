@@ -10,6 +10,7 @@ import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Divider, Icon, Pill, SectionHeader, Tap, Txt } from '@/components/ui';
 import { currentRound, displayRound, groupByDay, holding, ledger, memberById, payoutFor, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { countdown, dayHeader, dayMonth, relativeDay, shortDate } from '@/domain/dates';
+import { CANCEL_REASON } from '@/domain/entries';
 import { methodLabel, share } from '@/domain/format';
 import type { Group } from '@/domain/types';
 import { useMoney } from '@/store/hooks';
@@ -165,7 +166,7 @@ function LedgerTab({ g }: { g: Group }) {
   const money = useMoney();
   const [f, setF] = useState<Flow>('all');
   const h = holding(data, [g.id]);
-  const days = groupByDay(ledger(data, [g.id]).filter((i) => f === 'all' || i.kind === f));
+  const days = groupByDay(ledger(data, [g.id], { cancelled: true }).filter((i) => f === 'all' || i.kind === f));
   return (
     <>
       <Card glow style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -188,10 +189,11 @@ function LedgerTab({ g }: { g: Group }) {
                 <View key={it.id}>
                   {i > 0 && <Divider />}
                   <LedgerEntry
-                    onPress={() => router.push({ pathname: '/receipt', params: { id: it.id } })}
+                    onPress={() => router.push({ pathname: '/entry', params: { id: it.id } })}
                     direction={it.kind}
+                    struck={!!it.cancelled}
                     title={m ? (m.isYou ? `${m.name} (You)` : m.name) : 'Member'}
-                    sub={it.kind === 'in' ? `Round ${it.round} · ${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout · ${methodLabel[it.payout.method]}`}
+                    sub={it.cancelled ? `Round ${it.round} · ${CANCEL_REASON[it.cancelled.reason]}` : it.kind === 'in' ? `Round ${it.round} · ${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout · ${methodLabel[it.payout.method]}`}
                     amount={money(it.kind === 'in' ? it.amount : -it.amount, { sign: true })}
                   />
                 </View>

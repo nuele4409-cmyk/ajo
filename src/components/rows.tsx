@@ -26,25 +26,25 @@ export function MemberRow({ name, sub, you, right, onPress, plainName }: { name:
 
 // ---- Ledger entry -----------------------------------------------------------
 
-export function LedgerEntry({ title, sub, amount, direction, muted, late, onPress }: { title: string; sub: string; amount: string; direction: 'in' | 'out' | 'due'; muted?: boolean; late?: boolean; onPress?: () => void }) {
+export function LedgerEntry({ title, sub, amount, direction, muted, struck, late, onPress }: { title: string; sub: string; amount: string; direction: 'in' | 'out' | 'due'; muted?: boolean; /** Cancelled: greyed, the amount struck through. */ struck?: boolean; late?: boolean; onPress?: () => void }) {
   const { colors } = useTheme();
-  const iconBg = late ? colors.lateTint : direction === 'out' ? colors.subtle : colors.brandTint;
+  const iconBg = late ? colors.lateTint : direction === 'out' || struck ? colors.subtle : colors.brandTint;
   const iconName = late ? 'calendar' : direction === 'out' ? 'arrowOut' : 'arrowIn';
-  const iconColor = late ? 'lateText' : direction === 'out' ? 'textPrimary' : 'textBrand';
+  const iconColor = late ? 'lateText' : struck ? 'textSecondary' : direction === 'out' ? 'textPrimary' : 'textBrand';
   return (
     <Tap accessibilityRole="button" disabled={!onPress} onPress={onPress} scaleTo={0.98} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10 }}>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: iconBg, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={iconName} size={18} color={iconColor} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt variant="label" numberOfLines={1}>
+        <Txt variant="label" color={struck ? 'textSecondary' : 'textPrimary'} numberOfLines={1}>
           {title}
         </Txt>
         <Txt variant="caption" color="textSecondary" numberOfLines={1}>
           {sub}
         </Txt>
       </View>
-      <Txt variant="label" color={late ? 'lateText' : muted || direction === 'due' ? 'textSecondary' : direction === 'in' ? 'textBrand' : 'textPrimary'}>
+      <Txt variant="label" color={late ? 'lateText' : muted || struck || direction === 'due' ? 'textSecondary' : direction === 'in' ? 'textBrand' : 'textPrimary'} style={struck ? { textDecorationLine: 'line-through' } : undefined}>
         {amount}
       </Txt>
     </Tap>

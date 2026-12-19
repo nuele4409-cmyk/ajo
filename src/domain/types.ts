@@ -50,6 +50,8 @@ export type Payment = {
   method: PayMethod;
   paidOn: ISODate;
   note?: string;
+  /** Set on a corrected entry: the id of the entry it replaces. */
+  corrects?: string;
 };
 
 export type Payout = {
@@ -60,13 +62,23 @@ export type Payout = {
   amount: number;
   method: PayMethod;
   paidOn: ISODate;
+  corrects?: string;
 };
+
+export type CancelReason = 'duplicate' | 'wrong-member' | 'other' | 'corrected';
+
+/** An entry taken out of the totals. It stays in the ledger, marked, so the history is complete. */
+export type Cancelled =
+  | { kind: 'in'; record: Payment; on: ISODate; reason: CancelReason; replacedBy?: string }
+  | { kind: 'out'; record: Payout; on: ISODate; reason: CancelReason; replacedBy?: string };
 
 export type AppData = {
   version: 1;
   groups: Group[];
   payments: Payment[];
   payouts: Payout[];
+  /** Cancelled and corrected entries. Never counted; shown in the ledger, marked. */
+  cancelled?: Cancelled[];
   hideAmounts: boolean;
   onboarded?: boolean; // false until the organiser leaves the welcome screens (older saves count as onboarded)
   organiser?: { name: string };

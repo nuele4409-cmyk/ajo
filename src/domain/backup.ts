@@ -14,7 +14,8 @@ export type BackupFile = { app: 'ajo'; format: 1; at: string; data: AppData };
 export function backupData(d: AppData): AppData {
   const groups = d.groups.filter((g) => !g.sample);
   const ids = new Set(groups.map((g) => g.id));
-  return { ...d, groups, payments: d.payments.filter((p) => ids.has(p.groupId)), payouts: d.payouts.filter((p) => ids.has(p.groupId)), onboarded: true };
+  const cancelled = d.cancelled?.filter((c) => ids.has(c.record.groupId));
+  return { ...d, groups, payments: d.payments.filter((p) => ids.has(p.groupId)), payouts: d.payouts.filter((p) => ids.has(p.groupId)), cancelled: cancelled?.length ? cancelled : undefined, onboarded: true };
 }
 
 export const counts = (d: AppData) => ({ groups: d.groups.length, entries: d.payments.length + d.payouts.length });

@@ -5,9 +5,10 @@ import { nowKey } from '@/domain/alerts';
 import { todayISO } from '@/domain/dates';
 import type { BackupEvery } from '@/domain/backup';
 import { setCurrency } from '@/domain/format';
+import { cancelEntry, correctEntry, findEntry } from '@/domain/entries';
 import { buildGroup, type GroupDraft } from '@/domain/new-group';
 import { sampleData } from '@/domain/sample';
-import type { AppData, Group, Payment, Payout } from '@/domain/types';
+import type { AppData, CancelReason, Group, Payment, Payout } from '@/domain/types';
 import { clearPasscode } from '@/lib/passcode';
 import { readJSON, writeJSON } from '@/lib/storage';
 
@@ -31,6 +32,10 @@ type Store = {
   recordPayment: (p: Omit<Payment, 'id'>) => Payment;
   recordPayout: (p: Omit<Payout, 'id'>) => Payout;
   removeRecord: (id: string) => void;
+  /** Take an entry out of the totals. It stays in the ledger, marked. Undo from the toast. */
+  cancelRecord: (id: string, reason: CancelReason) => void;
+  /** Replace an entry with a corrected copy; the original stays in the ledger, marked. */
+  correctRecord: (id: string, next: Omit<Payment, 'id'> | Omit<Payout, 'id'>) => string | undefined;
   setHideAmounts: (v: boolean) => void;
   /** Leave the welcome screens with either the sample groups or an empty app. */
   finishOnboarding: (start: 'sample' | 'empty') => void;
@@ -105,6 +110,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       removeRecord: (id) =>
         update((d) => ({ ...d, payments: d.payments.filter((x) => x.id !== id), payouts: d.payouts.filter((x) => x.id !== id) })),
+      cancelRecord: (id, reason) => {
+        const found = findEntry(data, id);
+        if (!found || found.cancelled) return;
+        const g = data.groups.find((x) => x.id === found.record.groupId);
+        if (!g || g.sample) return;
+        const who = g.members.find((m) => m.id === found.record.memberId)?.name.split(' ')[0];
+        setNotice({ key: Date.now(), message: who ? `${who}’s entry cancelled` : 'Entry cancelled', before: data });
+        update((d) => cancelEntry(d, id, reason, today));
+      },
+      correctRecord: (id, next) => {
+        const found = findEntry(data, id);
+        const g = found && data.groups.find((x) => x.id === found.record.groupId);
+        if (!found || found.cancelled || !g || g.sample) return undefined;
+        const rec = { ...next, id: newId(found.kind === 'in' ? 'p' : 'o') } as Payment | Payout;
+        setNotice({ key: Date.now(), message: 'Entry corrected', before: data });
+        update((d) => correctEntry(d, id, rec, today));
+        return rec.id;
+      },
       setHideAmounts: (v) => update((d) => ({ ...d, hideAmounts: v })),
       finishOnboarding: (start) => update((d) => (start === 'sample' ? { ...sampleData(), organiser: d.organiser, onboarded: true } : { ...d, onboarded: true })),
       setOrganiserName: (name) => update((d) => ({ ...d, organiser: { name: name.trim() } })),
@@ -145,7 +168,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const group = data.groups.find((g) => g.id === id);
         if (!group || group.sample) return;
         setNotice({ key: Date.now(), message: `${group.name} deleted`, before: data });
-        update((d) => ({ ...d, groups: d.groups.filter((g) => g.id !== id), payments: d.payments.filter((p) => p.groupId !== id), payouts: d.payouts.filter((p) => p.groupId !== id) }));
+        update((d) => ({ ...d, groups: d.groups.filter((g) => g.id !== id), payments: d.payments.filter((p) => p.groupId !== id), payouts: d.payouts.filter((p) => p.groupId !== id), cancelled: d.cancelled?.filter((c) => c.record.groupId !== id) }));
       },
       notice: notice && { key: notice.key, message: notice.message, undoable: !!notice.before },
       // The toast lasts a few seconds, so going back to the saved state undoes just that change.

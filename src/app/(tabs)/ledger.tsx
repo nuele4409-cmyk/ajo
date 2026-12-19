@@ -10,6 +10,7 @@ import { Screen } from '@/components/screen';
 import { Card, Divider, Icon, Tap, Txt } from '@/components/ui';
 import { groupByDay, holding, ledger, memberById } from '@/domain/ajo';
 import { dayHeader } from '@/domain/dates';
+import { CANCEL_REASON } from '@/domain/entries';
 import { methodLabel, shortName, share } from '@/domain/format';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -23,7 +24,7 @@ export default function Ledger() {
   const { colors } = useTheme();
   const [f, setF] = useState<Filter>('all');
   const h = holding(data);
-  const items = ledger(data).filter((i) => f === 'all' || i.kind === f);
+  const items = ledger(data, undefined, { cancelled: true }).filter((i) => f === 'all' || i.kind === f);
   const days = groupByDay(items);
   const live = data.groups.filter((g) => holding(data, [g.id]).held > 0);
   return (
@@ -59,10 +60,11 @@ export default function Ledger() {
                 <View key={it.id}>
                   {i > 0 && <Divider />}
                   <LedgerEntry
-                    onPress={() => router.push({ pathname: '/receipt', params: { id: it.id } })}
+                    onPress={() => router.push({ pathname: '/entry', params: { id: it.id } })}
                     direction={it.kind}
+                    struck={!!it.cancelled}
                     title={m?.name ?? 'Member'}
-                    sub={`${shortName(g.name)} · ${it.kind === 'in' ? `${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout`}`}
+                    sub={`${shortName(g.name)} · ${it.cancelled ? CANCEL_REASON[it.cancelled.reason] : it.kind === 'in' ? `${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout`}`}
                     amount={money(it.kind === 'in' ? it.amount : -it.amount, { sign: true })}
                   />
                 </View>

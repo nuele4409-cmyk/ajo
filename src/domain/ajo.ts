@@ -1,5 +1,5 @@
 import { addDays, daysBetween, payoutDate } from './dates';
-import type { AppData, Group, ISODate, Member, Payment, Payout } from './types';
+import type { AppData, Cancelled, Group, ISODate, Member, Payment, Payout } from './types';
 
 // ---- Rounds -------------------------------------------------------------
 
@@ -143,15 +143,19 @@ export function memberStats(g: Group, data: Pick<AppData, 'payments' | 'payouts'
 
 // ---- Ledger -----------------------------------------------------------
 
-export type LedgerItem =
-  | { kind: 'in'; id: string; date: ISODate; groupId: string; memberId: string; round: number; amount: number; payment: Payment }
-  | { kind: 'out'; id: string; date: ISODate; groupId: string; memberId: string; round: number; amount: number; payout: Payout };
+type ItemBase = { id: string; date: ISODate; groupId: string; memberId: string; round: number; amount: number; cancelled?: Cancelled };
+export type LedgerItem = (ItemBase & { kind: 'in'; payment: Payment }) | (ItemBase & { kind: 'out'; payout: Payout });
 
-export function ledger(data: Pick<AppData, 'payments' | 'payouts'>, groupIds?: string[]): LedgerItem[] {
+const inItem = (p: Payment, cancelled?: Cancelled): LedgerItem => ({ kind: 'in', id: p.id, date: p.paidOn, groupId: p.groupId, memberId: p.memberId, round: p.round, amount: p.amount, payment: p, cancelled });
+const outItem = (p: Payout, cancelled?: Cancelled): LedgerItem => ({ kind: 'out', id: p.id, date: p.paidOn, groupId: p.groupId, memberId: p.memberId, round: p.round, amount: p.amount, payout: p, cancelled });
+
+/** Live entries, newest first. With `cancelled`, cancelled and corrected ones too, marked, in their original place. */
+export function ledger(data: Pick<AppData, 'payments' | 'payouts' | 'cancelled'>, groupIds?: string[], opts?: { cancelled?: boolean }): LedgerItem[] {
   const inG = (id: string) => !groupIds || groupIds.includes(id);
   const items: LedgerItem[] = [
-    ...data.payments.filter((p) => inG(p.groupId)).map((p) => ({ kind: 'in' as const, id: p.id, date: p.paidOn, groupId: p.groupId, memberId: p.memberId, round: p.round, amount: p.amount, payment: p })),
-    ...data.payouts.filter((p) => inG(p.groupId)).map((p) => ({ kind: 'out' as const, id: p.id, date: p.paidOn, groupId: p.groupId, memberId: p.memberId, round: p.round, amount: p.amount, payout: p })),
+    ...data.payments.filter((p) => inG(p.groupId)).map((p) => inItem(p)),
+    ...data.payouts.filter((p) => inG(p.groupId)).map((p) => outItem(p)),
+    ...(opts?.cancelled ? (data.cancelled ?? []).filter((c) => inG(c.record.groupId)).map((c) => (c.kind === 'in' ? inItem(c.record, c) : outItem(c.record, c))) : []),
   ];
   // Newest day first; within a day, newest record first (ids increase over time).
   return items.sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1));

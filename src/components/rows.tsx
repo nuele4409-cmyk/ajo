@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/theme';
+import { font, track } from '@/theme/tokens';
 import { Avatar, Icon, Pill, Switch, Tap, Txt } from './ui';
 import type { IconName } from './icons';
 import type { ReactNode } from 'react';
@@ -83,7 +84,7 @@ export function SettingsRow({ icon, glyph, label, value, onPress, toggle, onTogg
       {(icon || glyph) && (
         <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: danger ? colors.lateTint : colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
           {glyph ? (
-            <Txt variant="caption" style={{ fontFamily: 'Inter_600SemiBold', fontSize: glyph.length > 2 ? 10 : 15, letterSpacing: -0.2 }}>{glyph}</Txt>
+            <Txt variant="caption" style={{ ...font.semibold, fontSize: glyph.length > 2 ? 10 : 15, letterSpacing: track(-0.2) }}>{glyph}</Txt>
           ) : (
             icon && <Icon name={icon} size={18} color={danger ? 'lateText' : 'textPrimary'} bg={danger ? 'lateTint' : 'subtle'} />
           )}

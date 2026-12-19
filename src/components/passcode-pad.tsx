@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Headline } from '@/components/headline';
 import { Icon, Tap, Txt } from '@/components/ui';
 import { PASSCODE_LENGTH } from '@/lib/passcode';
-import { springs } from '@/theme/tokens';
+import { font, springs } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
 
 /** What happens after the last digit: keep the dots ('ok'), shake and clear ('wrong'), or clear for the next step ('next'). */
@@ -84,7 +84,7 @@ export function PasscodePad({ title, message, hint, onComplete, footer, header, 
               scaleTo={0.92}
               style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: k === 'del' ? 'transparent' : colors.subtle, alignItems: 'center', justifyContent: 'center' }}
             >
-              {k === 'del' ? <Icon name="deleteKey" size={24} /> : <Txt style={{ fontFamily: 'Inter_400Regular', fontSize: 28, lineHeight: 34, color: colors.textPrimary }}>{k}</Txt>}
+              {k === 'del' ? <Icon name="deleteKey" size={24} /> : <Txt style={{ ...font.regular, fontSize: 28, lineHeight: 34, color: colors.textPrimary }}>{k}</Txt>}
             </Tap>
           ),
         )}

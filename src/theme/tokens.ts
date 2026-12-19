@@ -1,3 +1,5 @@
+import { Platform, type TextStyle } from 'react-native';
+
 // Design tokens, mirrored from the Figma "Ajo / Color" variables and text styles.
 // Keep names in step with Figma so a token change is a one-line edit here.
 
@@ -77,19 +79,28 @@ export const palette = {
 export type Colors = { [K in keyof (typeof palette)['light']]: string };
 export type Scheme = 'light' | 'dark';
 
+// The phone's own font: SF Pro on iPhone, Roboto on Android. Nothing is bundled, so no font licence applies.
+const family = Platform.select({ web: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', default: undefined });
+const weight = (w: TextStyle['fontWeight']): TextStyle => ({ fontFamily: family, fontWeight: w });
 export const font = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
+  regular: weight('400'),
+  medium: weight('500'),
+  semibold: weight('600'),
+  bold: weight('700'),
 } as const;
 
+/**
+ * Letter spacing. On iPhone, SF Pro already tracks itself for each size (tight when large, open when
+ * small), so the app adds none. Elsewhere it uses the design's values.
+ */
+export const track = (v: number) => (Platform.OS === 'ios' ? undefined : v);
+
 // Text styles: size / line-height multiplier / tracking in % of size (Figma values).
-const ts = (family: string, size: number, lh: number, trackPct: number) => ({
-  fontFamily: family,
+const ts = (f: TextStyle, size: number, lh: number, trackPct: number): TextStyle => ({
+  ...f,
   fontSize: size,
   lineHeight: Math.round(size * lh),
-  letterSpacing: +(size * trackPct / 100).toFixed(2),
+  letterSpacing: track(+((size * trackPct) / 100).toFixed(2)),
 });
 
 export const type = {

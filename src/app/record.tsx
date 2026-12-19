@@ -13,6 +13,7 @@ import { cap, currency, displayName, naira } from '@/domain/format';
 import type { PayMethod } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
+import { font, track } from '@/theme/tokens';
 
 type Kind = 'contribution' | 'payout';
 type Share = 'full' | 'half' | 'other';
@@ -105,10 +106,10 @@ export default function RecordPayment() {
                 onChangeText={setOther}
                 placeholder={naira(0)}
                 placeholderTextColor={colors.textTertiary}
-                style={{ fontFamily: 'Inter_500Medium', fontSize: 48, letterSpacing: -1.4, color: colors.textPrimary, textAlign: 'center', minWidth: 200 }}
+                style={{ ...font.medium, fontSize: 48, letterSpacing: track(-1.4), color: colors.textPrimary, textAlign: 'center', minWidth: 200 }}
               />
             ) : (
-              <Txt style={{ fontFamily: 'Inter_500Medium', fontSize: 48, lineHeight: 54, letterSpacing: -1.4 }}>{naira(amount)}</Txt>
+              <Txt style={{ ...font.medium, fontSize: 48, lineHeight: 54, letterSpacing: track(-1.4) }}>{naira(amount)}</Txt>
             )}
             <Txt variant="caption" color="textSecondary">Round {round} contribution · {g.name}</Txt>
           </View>
@@ -131,7 +132,7 @@ export default function RecordPayment() {
           </Card>
           <View style={{ alignItems: 'center', gap: 4, paddingVertical: 8 }}>
             <Txt variant="caption" color="textSecondary">Amount</Txt>
-            <Txt style={{ fontFamily: 'Inter_500Medium', fontSize: 48, lineHeight: 54, letterSpacing: -1.4 }}>{naira(orig ? orig.record.amount : summary.collected || potSize(g))}</Txt>
+            <Txt style={{ ...font.medium, fontSize: 48, lineHeight: 54, letterSpacing: track(-1.4) }}>{naira(orig ? orig.record.amount : summary.collected || potSize(g))}</Txt>
             <Txt variant="caption" color={!editing && summary.collected < potSize(g) ? 'lateText' : 'textSecondary'}>
               {editing ? `Round ${round} payout · ${g.name}` : alreadyPaidOut ? `Round ${round} is already paid out` : summary.collected < potSize(g) ? `${naira(potSize(g) - summary.collected)} still to collect` : 'Full pot collected'}
             </Txt>

@@ -71,7 +71,7 @@ export function TextField({ value, onChangeText, placeholder, error, prefix, key
           onBlur?.();
         }}
         selectionColor={colors.brand}
-        style={[type.body, { flex: 1, height: '100%', color: colors.textPrimary, fontFamily: font.regular, outlineWidth: 0, outlineStyle: 'none' } as object]}
+        style={[type.body, { flex: 1, height: '100%', color: colors.textPrimary, ...font.regular, outlineWidth: 0, outlineStyle: 'none' } as object]}
       />
       {right}
     </View>
@@ -168,7 +168,7 @@ export function Calendar({ value, min, onChange }: { value: ISODate; min: ISODat
                 style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' }}
               >
                 <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.brand : 'transparent' }}>
-                  <Txt variant="body" color={on ? 'textOnDark' : off ? 'textTertiary' : 'textPrimary'} style={on ? { fontFamily: font.semibold } : undefined}>
+                  <Txt variant="body" color={on ? 'textOnDark' : off ? 'textTertiary' : 'textPrimary'} style={on ? font.semibold : undefined}>
                     {toDate(d).getUTCDate()}
                   </Txt>
                 </View>

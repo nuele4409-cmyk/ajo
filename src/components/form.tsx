@@ -79,7 +79,7 @@ export function TextField({ value, onChangeText, placeholder, error, prefix, key
 }
 
 /** A tappable row styled like a field, for values picked from a sheet. */
-export function PickerField({ value, icon, onPress, accessibilityLabel }: { value: string; icon: 'calendar'; onPress: () => void; accessibilityLabel: string }) {
+export function PickerField({ value, icon, onPress, accessibilityLabel }: { value: string; icon: 'calendar' | 'chevronDown'; onPress: () => void; accessibilityLabel: string }) {
   const { colors } = useTheme();
   return (
     <Tap accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={{ height: 52, borderRadius: radius.tile, backgroundColor: colors.subtle, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>

@@ -47,7 +47,8 @@
           "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID to unlock your groups and ledger."
         }
       ],
-      "react-native-cloud-storage"
+      "react-native-cloud-storage",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

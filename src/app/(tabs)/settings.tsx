@@ -54,6 +54,7 @@ export default function Settings() {
       </Section>
       <Section title="Your data">
         <SettingsRow icon="cloud" label={`Back Up to ${cloudName}`} value={data.backup?.last ? backupTime(data.backup.last.at, today, false) : data.backup?.every === 'manual' ? 'Off' : undefined} onPress={() => router.push('/backup')} />
+        <SettingsRow icon="download" label="Export Ledger" value="CSV, PDF" onPress={() => router.push('/export')} />
         <SettingsRow icon="trash" label="Erase All Data" danger onPress={confirmReset} />
       </Section>
       <Section title="General">

@@ -168,10 +168,13 @@ function LedgerTab({ g }: { g: Group }) {
   const days = groupByDay(ledger(data, [g.id]).filter((i) => f === 'all' || i.kind === f));
   return (
     <>
-      <Card glow style={{ gap: 4 }}>
-        <Txt variant="caption" color="textSecondary">Holding now</Txt>
-        <Txt variant="number28" color="textBrand">{money(h.held)}</Txt>
-        <Txt variant="caption" color="textSecondary">In {money(h.moneyIn)} · Out {money(h.moneyOut)}</Txt>
+      <Card glow style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Txt variant="caption" color="textSecondary">Holding now</Txt>
+          <Txt variant="number28" color="textBrand">{money(h.held)}</Txt>
+          <Txt variant="caption" color="textSecondary">In {money(h.moneyIn)} · Out {money(h.moneyOut)}</Txt>
+        </View>
+        {h.moneyIn + h.moneyOut > 0 && <Button label="Export" kind="soft" size="small" onPress={() => router.push({ pathname: '/export', params: { groupId: g.id } })} />}
       </Card>
       <ChoiceGroup<Flow> label="Show" value={f} onChange={setF} fill={false} options={[{ value: 'all', label: 'All' }, { value: 'in', label: 'Money in' }, { value: 'out', label: 'Payouts' }]} />
       {days.length === 0 && <Txt variant="body" color="textSecondary" align="center" style={{ paddingVertical: 24 }}>{f === 'out' ? 'No payouts yet.' : 'Nothing recorded yet. Payments show here as you record them.'}</Txt>}

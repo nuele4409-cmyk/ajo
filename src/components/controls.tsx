@@ -10,7 +10,7 @@ import { Icon, Tap, Txt } from './ui';
 
 // ---- Choice group: pills with a gradient indicator that springs between options ----
 
-export function ChoiceGroup<T extends string>({ options, value, onChange, fill = true, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; fill?: boolean; label: string }) {
+export function ChoiceGroup<T extends string>({ options, value, onChange, fill = true, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; /** true: equal widths; 'grow': widths follow the labels and share the row; false: hug the labels. */ fill?: boolean | 'grow'; label: string }) {
   const { colors } = useTheme();
   const [boxes, setBoxes] = useState<Record<string, { x: number; w: number }>>({});
   const x = useSharedValue(0);
@@ -47,9 +47,9 @@ export function ChoiceGroup<T extends string>({ options, value, onChange, fill =
             accessibilityState={{ selected: on }}
             onLayout={onLayout(o.value)}
             onPress={() => onChange(o.value)}
-            style={[{ height: 40, borderRadius: radius.pill, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: colors.hairline }, fill && { flex: 1 }]}
+            style={[{ height: 40, borderRadius: radius.pill, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: colors.hairline }, fill === 'grow' ? { flexGrow: 1, paddingHorizontal: 14 } : fill && { flex: 1 }]}
           >
-            <Txt variant="label" color={on ? 'textOnDark' : 'textPrimary'}>
+            <Txt variant="label" color={on ? 'textOnDark' : 'textPrimary'} numberOfLines={1}>
               {o.label}
             </Txt>
           </Pressable>

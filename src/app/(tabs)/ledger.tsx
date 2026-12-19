@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
@@ -6,18 +7,20 @@ import { ChoiceGroup } from '@/components/controls';
 import { EmptyState } from '@/components/group-bits';
 import { LedgerEntry } from '@/components/rows';
 import { Screen } from '@/components/screen';
-import { Card, Divider, Txt } from '@/components/ui';
+import { Card, Divider, Icon, Tap, Txt } from '@/components/ui';
 import { groupByDay, holding, ledger, memberById } from '@/domain/ajo';
 import { dayHeader } from '@/domain/dates';
 import { methodLabel, shortName, share } from '@/domain/format';
 import { useMoney } from '@/store/hooks';
 import { useStore } from '@/store/store';
+import { useTheme } from '@/theme/theme';
 
 type Filter = 'all' | 'in' | 'out';
 
 export default function Ledger() {
   const { data, today, group } = useStore();
   const money = useMoney();
+  const { colors } = useTheme();
   const [f, setF] = useState<Filter>('all');
   const h = holding(data);
   const items = ledger(data).filter((i) => f === 'all' || i.kind === f);
@@ -25,7 +28,14 @@ export default function Ledger() {
   const live = data.groups.filter((g) => holding(data, [g.id]).held > 0);
   return (
     <Screen>
-      <Txt variant="largeTitle" style={{ marginTop: 8 }}>Ledger</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+        <Txt variant="largeTitle">Ledger</Txt>
+        {data.payments.length + data.payouts.length > 0 && (
+          <Tap accessibilityRole="button" accessibilityLabel="Export Ledger" onPress={() => router.push('/export')} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="download" size={22} />
+          </Tap>
+        )}
+      </View>
       {data.payments.length + data.payouts.length === 0 ? (
         <EmptyState render="receipt" title="Nothing recorded yet" body="Payments and payouts you record show up here, newest first." />
       ) : (

@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AlertSync } from '@/components/alert-sync';
+import { BackupSync } from '@/components/backup-sync';
 import { NoticeToast } from '@/components/group-settings';
 import { LockGate } from '@/components/lock-gate';
 import { StoreProvider } from '@/store/store';
@@ -31,9 +32,11 @@ function Navigator() {
           <Stack.Screen name="group-created" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="remind" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="passcode" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="restore" options={{ gestureEnabled: true }} />
         </Stack>
         <NoticeToast />
         <AlertSync />
+        <BackupSync />
         <LockGate />
       </View>
     </ThemeProvider>

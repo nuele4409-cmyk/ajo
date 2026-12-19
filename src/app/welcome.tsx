@@ -5,6 +5,7 @@ import Animated, { Extrapolation, interpolate, runOnJS, useAnimatedRef, useAnima
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { renders } from '@/components/renders';
+import { TextLink } from '@/components/passcode-pad';
 import { Button, Icon, Tap, Txt } from '@/components/ui';
 import type { IconName } from '@/components/icons';
 import { useStore } from '@/store/store';
@@ -15,6 +16,7 @@ import { useTheme } from '@/theme/theme';
 const BUTTON = 56;
 const BUTTON_GAP = 10;
 const TEXT_TO_BUTTON = 32;
+const LINK = 46; // "Restore from Backup" under the last page's buttons
 
 type Page = { render: keyof typeof renders; icon: IconName; tag: string; title: [string, string, string, string]; body: string };
 
@@ -85,7 +87,7 @@ export default function Welcome() {
 
       <Animated.ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} onLayout={(e) => setPagerH(e.nativeEvent.layout.height)}>
         {PAGES.map((p, i) => (
-          <PageView key={p.tag} page={p} i={i} x={x} width={width} art={i === last ? artSize * 0.88 : artSize} height={pagerH} reserve={footBottom + (i === last ? 2 * BUTTON + BUTTON_GAP : BUTTON) + TEXT_TO_BUTTON} />
+          <PageView key={p.tag} page={p} i={i} x={x} width={width} art={i === last ? artSize * 0.88 : artSize} height={pagerH} reserve={footBottom + (i === last ? 2 * BUTTON + BUTTON_GAP + LINK : BUTTON) + TEXT_TO_BUTTON} />
         ))}
       </Animated.ScrollView>
 
@@ -96,6 +98,9 @@ export default function Welcome() {
           <>
             <Button label="Create a Group" onPress={() => start('empty')} testID="create" />
             <Button label="Explore a Sample Group" kind="soft" onPress={() => start('sample')} />
+            <View style={{ alignItems: 'center', marginTop: -4, marginBottom: -8 }}>
+              <TextLink label="Restore from Backup" onPress={() => router.push('/restore')} />
+            </View>
           </>
         )}
       </View>

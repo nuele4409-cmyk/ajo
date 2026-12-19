@@ -1,3 +1,4 @@
+import type { BackupEvery } from './backup';
 import type { CurrencyCode } from './format';
 // Calendar dates are 'YYYY-MM-DD' strings: an ajo runs on days, not instants.
 export type ISODate = string;
@@ -76,6 +77,8 @@ export type AppData = {
     currency?: CurrencyCode; // symbol shown on amounts; default naira
     lock?: boolean; // Face ID / passcode lock; the passcode itself is kept in the secure store
   };
+  /** Settings › Backup. `every` missing means daily; `last` is the newest backup this phone made or restored. */
+  backup?: { every?: BackupEvery; last?: { at: string; groups: number; entries: number } };
   /** When the Notifications list was last opened, as 'YYYY-MM-DDTHH:MM' local time. */
   alertsSeenAt?: string;
 };

@@ -46,7 +46,7 @@ export function guides(os: 'ios' | 'android' | 'web' | string): Guide[] {
       title: { a: 'Backups and', b: 'restoring.' },
       intro: `Your ledger lives on this phone. Backups keep a copy in your own ${cloud}.`,
       sections: [
-        { title: 'Automatic backups', body: 'Ajo backs up every day while your phone charges on Wi-Fi. You can also back up any time.' },
+        { title: 'Automatic backups', body: 'Ajo backs up once a day when you open it, and keeps your last three backups. You can also back up any time in Settings › Backup.' },
         { title: 'Restoring', body: 'On a new phone, tap Restore from Backup on the welcome screen and pick a backup.' },
         { title: 'Privacy', body: `Backups never come to us. Only your ${account} can open them.` },
       ],

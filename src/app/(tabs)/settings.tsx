@@ -9,6 +9,8 @@ import { isFinished } from '@/domain/ajo';
 import { DUE_HOUR } from '@/domain/alerts';
 import { cap, currency } from '@/domain/format';
 import { useBiometry } from '@/lib/biometry';
+import { cloudName } from '@/lib/cloud';
+import { backupTime } from '@/domain/backup';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
 
@@ -51,6 +53,7 @@ export default function Settings() {
         <SettingsRow icon="calendar" label="Payout Day Alerts" toggle={data.prefs?.payoutAlerts !== false} onToggle={(v) => setPrefs({ payoutAlerts: v })} />
       </Section>
       <Section title="Your data">
+        <SettingsRow icon="cloud" label={`Back Up to ${cloudName}`} value={data.backup?.last ? backupTime(data.backup.last.at, today, false) : data.backup?.every === 'manual' ? 'Off' : undefined} onPress={() => router.push('/backup')} />
         <SettingsRow icon="trash" label="Erase All Data" danger onPress={confirmReset} />
       </Section>
       <Section title="General">

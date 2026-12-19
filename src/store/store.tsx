@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { lastPaidOutRound } from '@/domain/ajo';
 import { nowKey } from '@/domain/alerts';
 import { todayISO } from '@/domain/dates';
+import type { BackupEvery } from '@/domain/backup';
 import { setCurrency } from '@/domain/format';
 import { buildGroup, type GroupDraft } from '@/domain/new-group';
 import { sampleData } from '@/domain/sample';
@@ -57,6 +58,11 @@ type Store = {
   setGroupAlerts: (id: string, alerts: { late?: boolean; payout?: boolean }) => void;
   setCycleReminder: (id: string, on: boolean) => void;
   setPrefs: (prefs: NonNullable<AppData['prefs']>) => void;
+  setBackupEvery: (every: BackupEvery) => void;
+  /** Note a backup this phone made, for the Backup screen and the next automatic one. */
+  markBackedUp: (last: { at: string; groups: number; entries: number }) => void;
+  /** Replace everything on this phone with a restored backup. */
+  replaceData: (d: AppData, last: { at: string; groups: number; entries: number }) => void;
   /** Mark the Notifications list as read now; returns when it was last read. */
   markAlertsSeen: () => string | undefined;
 };
@@ -152,6 +158,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notify: (message) => setNotice({ key: Date.now(), message }),
       setGroupAlerts: (id, alerts) => edit(id, (g) => ({ ...g, alerts: { ...g.alerts, ...alerts } })),
       setCycleReminder: (id, on) => edit(id, (g) => ({ ...g, remindCycleEnd: on || undefined })),
+      setBackupEvery: (every) => update((d) => ({ ...d, backup: { ...d.backup, every } })),
+      markBackedUp: (last) => update((d) => ({ ...d, backup: { ...d.backup, last } })),
+      replaceData: (restored, last) => update(() => ({ ...restored, version: 1, onboarded: true, backup: { ...restored.backup, last } })),
       setPrefs: (prefs) => update((d) => ({ ...d, prefs: { ...d.prefs, ...prefs } })),
       markAlertsSeen: () => {
         const before = data.alertsSeenAt;

@@ -42,18 +42,30 @@ export default function Welcome() {
   // Figma: a 340pt render on a 390 × 844 frame; scale down on shorter or narrower phones.
   const artSize = Math.min(340, width - 50, (height - insets.top) * 0.4);
 
+  const shown = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
       x.value = e.contentOffset.x;
-      const p = Math.round(e.contentOffset.x / width);
-      runOnJS(setPage)(p);
+      // Tell React only when the page changes, not on every frame of the swipe.
+      const p = Math.max(0, Math.min(last, Math.round(e.contentOffset.x / width)));
+      if (p !== shown.value) {
+        shown.value = p;
+        runOnJS(setPage)(p);
+      }
     },
   });
-  const go = (p: number) => {
-    const target = Math.max(0, Math.min(last, p)) * width;
-    ref.current?.scrollTo({ x: target, animated: true });
-    setPage(Math.max(0, Math.min(last, p)));
-  };
+  // The page follows the scroll; buttons and chrome fade with it instead of popping at the halfway point.
+  const go = (p: number) => ref.current?.scrollTo({ x: Math.max(0, Math.min(last, p)) * width, animated: true });
+  const backFade = useAnimatedStyle(() => ({ opacity: interpolate(x.value / width, [0, 0.6], [0, 1], Extrapolation.CLAMP) }));
+  const skipFade = useAnimatedStyle(() => ({ opacity: interpolate(x.value / width, [last - 0.6, last], [1, 0], Extrapolation.CLAMP) }));
+  const nextFade = useAnimatedStyle(() => {
+    const t = interpolate(x.value / width, [last - 0.9, last - 0.5], [0, 1], Extrapolation.CLAMP);
+    return { opacity: 1 - t, transform: [{ translateY: t * 12 }] };
+  });
+  const endFade = useAnimatedStyle(() => {
+    const t = interpolate(x.value / width, [last - 0.5, last - 0.05], [0, 1], Extrapolation.CLAMP);
+    return { opacity: t, transform: [{ translateY: (1 - t) * 12 }] };
+  });
 
   const start = (how: 'sample' | 'empty') => {
     finishOnboarding(how);
@@ -64,25 +76,21 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top }}>
       <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 }}>
-        <View style={{ width: 64 }}>
-          {page > 0 && (
-            <Tap accessibilityRole="button" accessibilityLabel="Back" onPress={() => go(page - 1)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="arrowLeft" size={22} />
-            </Tap>
-          )}
-        </View>
+        <Animated.View style={[{ width: 64 }, backFade]} pointerEvents={page > 0 ? 'auto' : 'none'}>
+          <Tap accessibilityRole="button" accessibilityLabel="Back" accessibilityElementsHidden={page === 0} disabled={page === 0} onPress={() => go(page - 1)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="arrowLeft" size={22} />
+          </Tap>
+        </Animated.View>
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 5 }} accessibilityLabel={`Page ${page + 1} of ${PAGES.length}`}>
           {PAGES.map((_, i) => (
             <Dot key={i} i={i} x={x} width={width} />
           ))}
         </View>
-        <View style={{ width: 64, alignItems: 'flex-end' }}>
-          {page < last && (
-            <Tap accessibilityRole="button" accessibilityLabel="Skip" onPress={() => go(last)} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.subtle, justifyContent: 'center' }}>
-              <Txt variant="caption">Skip</Txt>
-            </Tap>
-          )}
-        </View>
+        <Animated.View style={[{ width: 64, alignItems: 'flex-end' }, skipFade]} pointerEvents={page < last ? 'auto' : 'none'}>
+          <Tap accessibilityRole="button" accessibilityLabel="Skip" accessibilityElementsHidden={page === last} disabled={page === last} onPress={() => go(last)} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.subtle, justifyContent: 'center' }}>
+            <Txt variant="caption">Skip</Txt>
+          </Tap>
+        </Animated.View>
       </View>
 
       <Animated.ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} onLayout={(e) => setPagerH(e.nativeEvent.layout.height)}>
@@ -91,19 +99,16 @@ export default function Welcome() {
         ))}
       </Animated.ScrollView>
 
-      <View style={{ position: 'absolute', left: 20, right: 20, bottom: footBottom, gap: BUTTON_GAP }}>
-        {page < last ? (
-          <Button label="Continue" onPress={() => go(page + 1)} testID="continue" />
-        ) : (
-          <>
-            <Button label="Create a Group" onPress={() => start('empty')} testID="create" />
-            <Button label="Explore a Sample Group" kind="soft" onPress={() => start('sample')} />
-            <View style={{ alignItems: 'center', marginTop: -4, marginBottom: -8 }}>
-              <TextLink label="Restore from Backup" onPress={() => router.push('/restore')} />
-            </View>
-          </>
-        )}
-      </View>
+      <Animated.View style={[{ position: 'absolute', left: 20, right: 20, bottom: footBottom }, nextFade]} pointerEvents={page < last ? 'auto' : 'none'} accessibilityElementsHidden={page === last}>
+        <Button label="Continue" onPress={() => go(page + 1)} testID="continue" />
+      </Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 20, right: 20, bottom: footBottom, gap: BUTTON_GAP }, endFade]} pointerEvents={page === last ? 'auto' : 'none'} accessibilityElementsHidden={page < last}>
+        <Button label="Create a Group" onPress={() => start('empty')} testID="create" />
+        <Button label="Explore a Sample Group" kind="soft" onPress={() => start('sample')} />
+        <View style={{ alignItems: 'center', marginTop: -4, marginBottom: -8 }}>
+          <TextLink label="Restore from Backup" onPress={() => router.push('/restore')} />
+        </View>
+      </Animated.View>
     </View>
   );
 }
@@ -123,11 +128,12 @@ function PageView({ page, i, x, width, art: size, height, reserve }: { page: Pag
   // The render drifts slower than the page and settles with a slight scale: depth without a carousel feel.
   const art = useAnimatedStyle(() => {
     const t = x.value / width - i;
-    return { transform: [{ translateX: t * width * 0.35 }, { scale: interpolate(Math.abs(t), [0, 1], [1, 0.86], Extrapolation.CLAMP) }], opacity: interpolate(Math.abs(t), [0, 0.8], [1, 0], Extrapolation.CLAMP) };
+    return { transform: [{ translateX: t * width * 0.3 }, { scale: interpolate(Math.abs(t), [0, 1], [1, 0.86], Extrapolation.CLAMP) }], opacity: interpolate(Math.abs(t), [0, 0.6], [1, 0], Extrapolation.CLAMP) };
   });
   const words = useAnimatedStyle(() => {
     const t = x.value / width - i;
-    return { opacity: interpolate(Math.abs(t), [0, 0.6], [1, 0], Extrapolation.CLAMP), transform: [{ translateX: t * 24 }] };
+    // Gone before the halfway point, so two pages' words never overlap mid-swipe.
+    return { opacity: interpolate(Math.abs(t), [0, 0.4], [1, 0], Extrapolation.CLAMP), transform: [{ translateX: t * 24 }] };
   });
   const [a, b, c, d] = page.title;
   return (

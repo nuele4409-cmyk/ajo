@@ -48,7 +48,17 @@
         }
       ],
       "react-native-cloud-storage",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save payment receipts to your Photos.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

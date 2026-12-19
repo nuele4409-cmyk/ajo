@@ -108,7 +108,7 @@ export default function MemberPage() {
         {history.map((h, i) => (
           <View key={h.key}>
             {i > 0 && <Divider />}
-            <LedgerEntry title={h.title} sub={h.sub} amount={h.amount} direction={h.dir} late={h.late} />
+            <LedgerEntry title={h.title} sub={h.sub} amount={h.amount} direction={h.dir} late={h.late} onPress={h.key === 'due' ? undefined : () => router.push({ pathname: '/receipt', params: { id: h.key } })} />
           </View>
         ))}
       </Card>

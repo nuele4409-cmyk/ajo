@@ -95,10 +95,10 @@ export function PasscodePad({ title, message, hint, onComplete, footer, header, 
 }
 
 /** A green text link, like "Use Passcode" under the Unlock button. */
-export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+export function TextLink({ label, onPress, disabled, testID }: { label: string; onPress: () => void; disabled?: boolean; testID?: string }) {
   return (
-    <Tap accessibilityRole="button" onPress={onPress} haptic style={{ height: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
-      <Txt variant="button" color="textBrand">{label}</Txt>
+    <Tap accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} testID={testID} onPress={onPress} haptic style={{ height: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
+      <Txt variant="button" color="textBrand" style={disabled ? { opacity: 0.55 } : undefined}>{label}</Txt>
     </Tap>
   );
 }

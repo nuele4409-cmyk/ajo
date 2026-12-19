@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform, Share, useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -81,8 +81,7 @@ export default function Recorded() {
   }
   const nextRound = rec.round < total ? roundInfo(g, rec.round + 1) : undefined;
 
-  const share = () =>
-    Share.share({ message: `${g.name} receipt\n${payment ? 'Received' : 'Paid out'} ${naira(rec.amount)} ${payment ? 'from' : 'to'} ${m.name}\nRound ${rec.round} · ${shortDate(rec.paidOn)} · ${methodLabel[rec.method]}\nThank you, ${firstName(m)}.` });
+  const share = () => router.push({ pathname: '/receipt', params: { id: rec.id } });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top + 12, paddingHorizontal: 24, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>

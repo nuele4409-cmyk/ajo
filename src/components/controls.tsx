@@ -91,14 +91,14 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 
 // ---- Nav bar ---------------------------------------------------------------
 
-export function NavBar({ title, onBack, right }: { title?: string; onBack?: () => void; right?: ReactNode }) {
+export function NavBar({ title, onBack, right, onSubtle }: { title?: string; onBack?: () => void; right?: ReactNode; /** On a grey screen the back button sits on the canvas colour. */ onSubtle?: boolean }) {
   const { colors } = useTheme();
   return (
     <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>
       <View style={{ width: 44 }}>
         {onBack && (
-          <Tap accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="arrowLeft" size={22} />
+          <Tap accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: onSubtle ? colors.canvas : colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="arrowLeft" size={22} bg={onSubtle ? 'canvas' : undefined} />
           </Tap>
         )}
       </View>

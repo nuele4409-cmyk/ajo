@@ -188,6 +188,7 @@ function LedgerTab({ g }: { g: Group }) {
                 <View key={it.id}>
                   {i > 0 && <Divider />}
                   <LedgerEntry
+                    onPress={() => router.push({ pathname: '/receipt', params: { id: it.id } })}
                     direction={it.kind}
                     title={m ? (m.isYou ? `${m.name} (You)` : m.name) : 'Member'}
                     sub={it.kind === 'in' ? `Round ${it.round} · ${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout · ${methodLabel[it.payout.method]}`}

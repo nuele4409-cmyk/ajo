@@ -59,6 +59,7 @@ export default function Ledger() {
                 <View key={it.id}>
                   {i > 0 && <Divider />}
                   <LedgerEntry
+                    onPress={() => router.push({ pathname: '/receipt', params: { id: it.id } })}
                     direction={it.kind}
                     title={m?.name ?? 'Member'}
                     sub={`${shortName(g.name)} · ${it.kind === 'in' ? `${methodLabel[it.payment.method]}${share(it.amount, g.amount)}` : `Round ${it.round} payout`}`}

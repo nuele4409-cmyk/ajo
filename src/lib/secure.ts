@@ -1,0 +1,6 @@
+// Keychain (iOS) / Keystore-encrypted storage (Android) for the passcode.
+import * as SecureStore from 'expo-secure-store';
+
+export const secureGet = (key: string) => SecureStore.getItemAsync(key);
+export const secureSet = (key: string, value: string) => SecureStore.setItemAsync(key, value);
+export const secureDelete = (key: string) => SecureStore.deleteItemAsync(key);

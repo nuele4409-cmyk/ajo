@@ -7,7 +7,8 @@ import { Screen } from '@/components/screen';
 import { Avatar, Card, Txt } from '@/components/ui';
 import { isFinished } from '@/domain/ajo';
 import { DUE_HOUR } from '@/domain/alerts';
-import { cap } from '@/domain/format';
+import { cap, currency } from '@/domain/format';
+import { useBiometry } from '@/lib/biometry';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
 
@@ -16,6 +17,8 @@ const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function Settings() {
   const { pref } = useTheme();
   const { data, today, organiserName, setHideAmounts, setPrefs, eraseAll } = useStore();
+  const bio = useBiometry();
+  const money = currency();
   const active = data.groups.filter((g) => !isFinished(g, today)).length;
   const confirmReset = () => {
     const go = () => {
@@ -40,17 +43,20 @@ export default function Settings() {
         </View>
       </Card>
       <Section title="Security">
+        <SettingsRow icon="lock" label={`${bio?.available ? bio.label : 'Passcode'} Lock`} toggle={!!data.prefs?.lock} onToggle={(v) => router.push({ pathname: '/passcode', params: { mode: v ? 'set' : 'off' } })} />
         <SettingsRow icon="eyeOff" label="Hide Amounts" toggle={data.hideAmounts} onToggle={setHideAmounts} />
       </Section>
       <Section title="Reminders">
         <SettingsRow icon="bell" label="Contribution Day" value={`${WEEKDAY_SHORT[data.prefs?.dueWeekday ?? 1]} ${DUE_HOUR}:00`} onPress={() => router.push('/contribution-day')} />
         <SettingsRow icon="calendar" label="Payout Day Alerts" toggle={data.prefs?.payoutAlerts !== false} onToggle={(v) => setPrefs({ payoutAlerts: v })} />
       </Section>
-      <Section title="General">
-        <SettingsRow icon="appearance" label="Appearance" value={cap(pref)} onPress={() => router.push('/appearance')} />
-      </Section>
       <Section title="Your data">
         <SettingsRow icon="trash" label="Erase All Data" danger onPress={confirmReset} />
+      </Section>
+      <Section title="General">
+        <SettingsRow icon="appearance" label="Appearance" value={cap(pref)} onPress={() => router.push('/appearance')} />
+        <SettingsRow {...(money.code === 'NGN' ? { icon: 'naira' as const } : { glyph: money.symbol })} label="Currency" value={`${money.name} (${money.symbol})`} onPress={() => router.push('/currency')} />
+        <SettingsRow icon="help" label="Help & Feedback" onPress={() => router.push('/help')} />
       </Section>
       <Txt variant="caption" color="textTertiary">Ajo keeps the record. It never holds or moves money.</Txt>
     </Screen>

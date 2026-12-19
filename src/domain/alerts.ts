@@ -1,6 +1,6 @@
 import { isFinished, memberRound, potSize, roundCount, roundInfo, roundSummary } from './ajo';
 import { addDays, daysBetween, shortDate } from './dates';
-import { firstName, MASK, naira, shortName } from './format';
+import { firstName, mask, naira, shortName } from './format';
 import type { AppData, Group, ISODate } from './types';
 
 // One list of alerts drives both the Notifications screen (the ones that have fired)
@@ -37,7 +37,7 @@ function who(names: string[]) {
 
 /** Every alert a group gives between two days, inclusive. */
 export function groupAlerts(g: Group, data: Pick<AppData, 'payments' | 'prefs' | 'hideAmounts'>, from: ISODate, to: ISODate): Alert[] {
-  const money = (n: number) => (data.hideAmounts ? MASK : naira(n));
+  const money = (n: number) => (data.hideAmounts ? mask() : naira(n));
   const short = shortName(g.name).replace(/ Ajo$/, '');
   const out: Alert[] = [];
   const push = (kind: AlertKind, date: ISODate, hour: number, title: string, body: string, key = '') => {

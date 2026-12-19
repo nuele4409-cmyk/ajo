@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AlertSync } from '@/components/alert-sync';
 import { NoticeToast } from '@/components/group-settings';
+import { LockGate } from '@/components/lock-gate';
 import { StoreProvider } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme/theme';
 
@@ -29,9 +30,11 @@ function Navigator() {
           <Stack.Screen name="new-group" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="group-created" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="remind" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="passcode" options={{ animation: 'slide_from_bottom' }} />
         </Stack>
         <NoticeToast />
         <AlertSync />
+        <LockGate />
       </View>
     </ThemeProvider>
   );

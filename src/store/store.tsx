@@ -3,9 +3,11 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { lastPaidOutRound } from '@/domain/ajo';
 import { nowKey } from '@/domain/alerts';
 import { todayISO } from '@/domain/dates';
+import { setCurrency } from '@/domain/format';
 import { buildGroup, type GroupDraft } from '@/domain/new-group';
 import { sampleData } from '@/domain/sample';
 import type { AppData, Group, Payment, Payout } from '@/domain/types';
+import { clearPasscode } from '@/lib/passcode';
 import { readJSON, writeJSON } from '@/lib/storage';
 
 const KEY = 'ajo.data.v1';
@@ -77,6 +79,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const store = useMemo<Store>(() => {
+    setCurrency(data.prefs?.currency); // every amount below and in the screens uses this symbol
     const today = todayISO();
     const edit = (id: string, fn: (g: Group, d: AppData) => Group) =>
       update((d) => ({ ...d, groups: d.groups.map((g) => (g.id === id && !g.sample ? fn(g, d) : g)) }));
@@ -105,7 +108,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         update((d) => ({ ...d, groups: [...d.groups, g], onboarded: true, organiser: you ? { name: you.name } : d.organiser }));
         return g;
       },
-      eraseAll: () => update(() => fresh(false)),
+      eraseAll: () => {
+        clearPasscode();
+        update(() => fresh(false));
+      },
       organiserName: data.organiser?.name ?? data.groups.flatMap((g) => g.members).find((m) => m.isYou)?.name,
       renameGroup: (id, name) => edit(id, (g) => ({ ...g, name: name.trim() || g.name })),
       setDueDays: (id, daysBefore, fromRound) =>

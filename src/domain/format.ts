@@ -1,13 +1,38 @@
 import type { Member, PayMethod } from './types';
 
-/** ₦255,000 — whole naira, grouped. Negative values get a true minus sign. */
+export type CurrencyCode = 'NGN' | 'GHS' | 'KES' | 'ZAR' | 'USD' | 'GBP';
+
+/** Settings › Currency. Ajo only changes the symbol; it never converts money. */
+export const CURRENCIES: { code: CurrencyCode; name: string; symbol: string }[] = [
+  { code: 'NGN', name: 'Naira', symbol: '₦' },
+  { code: 'GHS', name: 'Cedi', symbol: 'GH₵' },
+  { code: 'KES', name: 'Shilling', symbol: 'KSh' },
+  { code: 'ZAR', name: 'Rand', symbol: 'R' },
+  { code: 'USD', name: 'US Dollar', symbol: '$' },
+  { code: 'GBP', name: 'Pound', symbol: '£' },
+];
+
+let current = CURRENCIES[0];
+
+/** Set by the store from Settings, before anything renders. */
+export function setCurrency(code: CurrencyCode | undefined) {
+  current = CURRENCIES.find((c) => c.code === code) ?? CURRENCIES[0];
+}
+
+export const currency = () => current;
+
+/** "₦" or "KSh " — letter symbols get a space before the number. */
+export const symbol = () => (/[A-Za-z]$/.test(current.symbol) ? `${current.symbol} ` : current.symbol);
+
+/** ₦255,000 — whole units, grouped. Negative values get a true minus sign. */
 export function naira(n: number, opts: { sign?: boolean } = {}): string {
   const abs = String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const s = n < 0 ? '−' : opts.sign && n > 0 ? '+' : '';
-  return `${s}₦${abs}`;
+  return `${s}${symbol()}${abs}`;
 }
 
-export const MASK = '₦•••••';
+/** Shown in place of every amount when Hide Amounts is on. */
+export const mask = () => `${symbol()}•••••`;
 
 export const methodLabel: Record<PayMethod, string> = { cash: 'Cash', transfer: 'Transfer', pos: 'POS' };
 

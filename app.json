@@ -37,7 +37,14 @@
           }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID to unlock your groups and ledger."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

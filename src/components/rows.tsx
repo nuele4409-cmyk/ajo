@@ -76,13 +76,17 @@ export function PayoutRow({ round, name, sub, state, meta, last, onPress }: { ro
 
 // ---- Settings row -------------------------------------------------------------
 
-export function SettingsRow({ icon, label, value, onPress, toggle, onToggle, danger, check }: { icon?: IconName; label: string; value?: string; onPress?: () => void; toggle?: boolean; onToggle?: (v: boolean) => void; danger?: boolean; check?: boolean }) {
+export function SettingsRow({ icon, glyph, label, value, onPress, toggle, onToggle, danger, check }: { icon?: IconName; /** A short symbol in the icon circle, such as "GH₵". */ glyph?: string; label: string; value?: string; onPress?: () => void; toggle?: boolean; onToggle?: (v: boolean) => void; danger?: boolean; check?: boolean }) {
   const { colors } = useTheme();
   const body = (
     <>
-      {icon && (
+      {(icon || glyph) && (
         <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: danger ? colors.lateTint : colors.subtle, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={18} color={danger ? 'lateText' : 'textPrimary'} bg={danger ? 'lateTint' : 'subtle'} />
+          {glyph ? (
+            <Txt variant="caption" style={{ fontFamily: 'Inter_600SemiBold', fontSize: glyph.length > 2 ? 10 : 15, letterSpacing: -0.2 }}>{glyph}</Txt>
+          ) : (
+            icon && <Icon name={icon} size={18} color={danger ? 'lateText' : 'textPrimary'} bg={danger ? 'lateTint' : 'subtle'} />
+          )}
         </View>
       )}
       <Txt variant="body" color={danger ? 'lateText' : 'textPrimary'} style={{ flex: 1 }}>{label}</Txt>

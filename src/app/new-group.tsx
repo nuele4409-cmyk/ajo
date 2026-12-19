@@ -12,7 +12,7 @@ import { Headline } from '@/components/headline';
 import { Screen } from '@/components/screen';
 import { Button, Card, Divider, Icon, Tap, Txt } from '@/components/ui';
 import { addDays, payoutDate, shortDate, toDate } from '@/domain/dates';
-import { displayName, naira } from '@/domain/format';
+import { currency, displayName, naira, symbol } from '@/domain/format';
 import { defaultFirstPayout, parseMemberInput, scheduleFor, scheduleHint, shuffle, type Often } from '@/domain/new-group';
 import type { Member } from '@/domain/types';
 import { newId, useStore } from '@/store/store';
@@ -133,7 +133,7 @@ export default function NewGroup() {
               <TextField value={name} onChangeText={setName} onBlur={() => setNameLeft(true)} placeholder="e.g. Ikeja Market Ajo" error={!!nameError} returnKeyType="next" testID="group-name" />
             </Field>
             <Field label="Each member pays" error={amountError}>
-              <TextField value={grouped(amount)} onChangeText={(t) => setAmount(t.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9))} onBlur={() => setAmountLeft(true)} placeholder="₦20,000" prefix="₦" keyboardType="number-pad" error={!!amountError} testID="amount" accessibilityLabel="Each member pays, in naira" />
+              <TextField value={grouped(amount)} onChangeText={(t) => setAmount(t.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9))} onBlur={() => setAmountLeft(true)} placeholder={naira(20000)} prefix={symbol().trim()} keyboardType="number-pad" error={!!amountError} testID="amount" accessibilityLabel={`Each member pays, in ${currency().name.toLowerCase()}`} />
             </Field>
             <Field label="How often">
               <ChoiceGroup<Often> label="How often" value={often} onChange={pickOften} options={[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }]} />

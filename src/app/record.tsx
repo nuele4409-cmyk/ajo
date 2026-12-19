@@ -8,7 +8,7 @@ import { Screen } from '@/components/screen';
 import { Avatar, Card, Button, Icon, Pill, Tap, Txt } from '@/components/ui';
 import { currentRound, memberById, memberRound, payoutFor, potSize, roundCount, roundInfo, roundSummary } from '@/domain/ajo';
 import { addDays, relativeDay, shortDate } from '@/domain/dates';
-import { cap, displayName, naira } from '@/domain/format';
+import { cap, currency, displayName, naira } from '@/domain/format';
 import type { PayMethod } from '@/domain/types';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/theme/theme';
@@ -76,12 +76,12 @@ export default function RecordPayment() {
             <Txt variant="caption" color="textSecondary">Amount</Txt>
             {share === 'other' ? (
               <TextInput
-                accessibilityLabel="Amount in naira"
+                accessibilityLabel={`Amount in ${currency().name.toLowerCase()}`}
                 autoFocus
                 keyboardType="number-pad"
                 value={other ? naira(Number(other.replace(/[^\d]/g, '')) || 0) : ''}
                 onChangeText={setOther}
-                placeholder="₦0"
+                placeholder={naira(0)}
                 placeholderTextColor={colors.textTertiary}
                 style={{ fontFamily: 'Inter_500Medium', fontSize: 48, letterSpacing: -1.4, color: colors.textPrimary, textAlign: 'center', minWidth: 200 }}
               />

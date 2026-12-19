@@ -31,7 +31,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
   const ind = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * (W + gapOf()) }] }));
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom - 6, 10), alignItems: 'center' }}>
-      <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: scheme === 'dark' ? colors.card : colors.raised, borderColor: colors.tabBorder, boxShadow: scheme === 'dark' ? SHADOW_DARK : SHADOW_LIGHT }]}>
+      <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: colors.raised, borderColor: colors.tabBorder, boxShadow: scheme === 'dark' ? SHADOW_DARK : SHADOW_LIGHT }]}>
         <Animated.View style={[styles.ind, { backgroundColor: colors.brandTint, width: W }, ind]} />
         {state.routes.map((route, i) => {
           const t = TABS[route.name];
@@ -49,7 +49,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
               }}
               style={{ width: W, height: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}
             >
-              <Icon name={t.icon} size={22} color={focused ? 'textBrand' : 'textSecondary'} bg={focused ? 'brandTint' : scheme === 'dark' ? 'card' : 'raised'} />
+              <Icon name={t.icon} size={22} color={focused ? 'textBrand' : 'textSecondary'} bg={focused ? 'brandTint' : 'raised'} />
               <Txt variant="micro" color={focused ? 'textBrand' : 'textSecondary'}>
                 {t.label}
               </Txt>

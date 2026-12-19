@@ -122,7 +122,7 @@ function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <Card padded={false} radiusSize={18} style={{ flex: 1, padding: 12, gap: 2 }}>
       <Txt variant="caption" color="textSecondary">{label}</Txt>
-      <Txt variant="label" numberOfLines={1}>{value}</Txt>
+      <Txt variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{value}</Txt>
     </Card>
   );
 }

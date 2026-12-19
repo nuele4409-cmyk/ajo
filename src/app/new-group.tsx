@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, TextInput, View } from 'react-native';
+import { Keyboard, Platform, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, SlideInLeft, SlideInRight } from 'react-native-reanimated';
 
 import { ChoiceGroup, NavBar, Sheet } from '@/components/controls';
@@ -72,6 +72,7 @@ export default function NewGroup() {
   const goto = (s: number) => {
     if (s === 3 && (order.length !== members.length || members.some((m) => !order.includes(m.id)))) setOrder(shuffle(members.map((m) => m.id)));
     setDir(s > step ? 1 : -1);
+    Keyboard.dismiss();
     setStep(s);
   };
   const back = () => {
@@ -86,6 +87,12 @@ export default function NewGroup() {
   };
 
   const add = () => {
+    // Done with nothing typed: the organiser has finished adding people, so put the keyboard away.
+    if (!entry.trim()) {
+      Keyboard.dismiss();
+      setEntryError(null);
+      return;
+    }
     const parsed = parseMemberInput(entry, members);
     if ('error' in parsed) {
       setEntryError(parsed.error);

@@ -74,7 +74,7 @@ export default function GroupPage() {
         <Image source={renders[g.render]} style={{ position: 'absolute', right: -19, top: -25, width: 176, height: 176 }} contentFit="contain" accessibilityIgnoresInvertColors />
         <View style={{ gap: 4 }}>
           <Txt variant="caption" color="textSecondary">Pot per round</Txt>
-          <Txt variant="number40">{money(potSize(g))}</Txt>
+          <Txt variant="number40" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{money(potSize(g))}</Txt>
           <Txt variant="caption" color="textSecondary">{money(g.amount)} each · {freq}</Txt>
           <View style={{ height: 10 }} />
           <AvatarStack g={g} round={r} />
@@ -210,7 +210,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Card padded={false} style={{ flex: 1, padding: 12, gap: 2 }} radiusSize={18}>
       <Txt variant="caption" color="textSecondary">{label}</Txt>
-      <Txt variant="label">{value}</Txt>
+      <Txt variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{value}</Txt>
     </Card>
   );
 }

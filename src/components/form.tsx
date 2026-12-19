@@ -49,7 +49,7 @@ export function TextField({ value, onChangeText, placeholder, error, prefix, key
   const [focused, setFocused] = useState(false);
   const border = error ? colors.late : focused ? colors.brand : 'transparent';
   return (
-    <View style={{ height: 52, borderRadius: radius.tile, backgroundColor: error ? colors.lateTint : colors.subtle, borderWidth: 1.5, borderColor: border, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: right ? 6 : 14 }}>
+    <View style={{ minHeight: 52, borderRadius: radius.tile, backgroundColor: error ? colors.lateTint : colors.subtle, borderWidth: 1.5, borderColor: border, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: right ? 6 : 14 }}>
       {prefix && !!value && <Txt variant="body">{prefix}</Txt>}
       <TextInput
         ref={inputRef}
@@ -71,7 +71,7 @@ export function TextField({ value, onChangeText, placeholder, error, prefix, key
           onBlur?.();
         }}
         selectionColor={colors.brand}
-        style={[type.body, { flex: 1, height: '100%', color: colors.textPrimary, ...font.regular, outlineWidth: 0, outlineStyle: 'none' } as object]}
+        style={[type.body, { flex: 1, alignSelf: 'stretch', minHeight: 48, color: colors.textPrimary, ...font.regular, outlineWidth: 0, outlineStyle: 'none' } as object]}
       />
       {right}
     </View>
@@ -82,7 +82,7 @@ export function TextField({ value, onChangeText, placeholder, error, prefix, key
 export function PickerField({ value, icon, onPress, accessibilityLabel }: { value: string; icon: 'calendar' | 'chevronDown'; onPress: () => void; accessibilityLabel: string }) {
   const { colors } = useTheme();
   return (
-    <Tap accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={{ height: 52, borderRadius: radius.tile, backgroundColor: colors.subtle, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
+    <Tap accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={{ minHeight: 52, paddingVertical: 8, borderRadius: radius.tile, backgroundColor: colors.subtle, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
       <Txt variant="body" style={{ flex: 1 }}>{value}</Txt>
       <Icon name={icon} size={20} />
     </Tap>

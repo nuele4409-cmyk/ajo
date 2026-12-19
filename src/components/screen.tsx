@@ -12,7 +12,7 @@ export function Screen({ children, header, footer, bottomSpace = 140, fade = tru
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas, paddingTop: insets.top }}>
       {header}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomSpace + insets.bottom, gap: 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomSpace + insets.bottom, gap: 16 }} showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
       {fade && (

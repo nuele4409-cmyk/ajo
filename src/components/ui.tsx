@@ -14,9 +14,15 @@ import { icons, type IconName } from './icons';
 
 type TxtProps = TextProps & { variant?: TypeName; color?: keyof Colors; align?: TextStyle['textAlign'] };
 
-export function Txt({ variant = 'body', color = 'textPrimary', align, style, ...rest }: TxtProps) {
+/**
+ * How far each style may grow with the phone's text size setting. Reading text grows the most;
+ * big numbers and headlines grow less, so they still fit on one line.
+ */
+const GROW: Record<TypeName, number> = { display: 1.25, largeTitle: 1.25, number40: 1.15, number28: 1.25, heading: 1.4, title: 1.5, status: 1.5, button: 1.35, buttonSmall: 1.35, body: 2, label: 1.6, caption: 1.8, micro: 1.8 };
+
+export function Txt({ variant = 'body', color = 'textPrimary', align, style, maxFontSizeMultiplier, ...rest }: TxtProps) {
   const { colors } = useTheme();
-  return <Text {...rest} style={[type[variant], { color: colors[color], textAlign: align }, style]} />;
+  return <Text {...rest} maxFontSizeMultiplier={maxFontSizeMultiplier ?? GROW[variant]} style={[type[variant], { color: colors[color], textAlign: align }, style]} />;
 }
 
 // ---- Icon ---------------------------------------------------------------
@@ -68,20 +74,21 @@ export function Button({ label, kind = 'primary', size = 'large', onPress, disab
     brand: [colors.brandHi, colors.brand],
     danger: [colors.dangerHi, colors.danger],
   };
-  const g = grad[kind];
-  const textColor: keyof Colors = kind === 'primary' ? 'textOnInverse' : kind === 'soft' ? 'textPrimary' : kind === 'ghost' ? 'textBrand' : 'textOnDark';
+  // Disabled: a plain grey pill with readable grey text, rather than the whole button at 40% (unreadable in both modes).
+  const g = disabled ? undefined : grad[kind];
+  const textColor: keyof Colors = disabled ? 'textSecondary' : kind === 'primary' ? 'textOnInverse' : kind === 'soft' ? 'textPrimary' : kind === 'ghost' ? 'textBrand' : 'textOnDark';
   const shadow: ViewStyle | undefined =
     kind === 'primary' || kind === 'brand'
       ? { shadowColor: kind === 'brand' ? colors.brand : '#000', shadowOpacity: kind === 'brand' ? 0.3 : 0.16, shadowRadius: size === 'large' ? 16 : 10, shadowOffset: { width: 0, height: size === 'large' ? 6 : 4 }, elevation: 4 }
       : undefined;
   return (
-    <Tap testID={testID} accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} haptic style={[{ height: h, borderRadius: radius.pill, opacity: disabled ? 0.4 : 1 }, flex && { flex: 1 }, !disabled && shadow]}>
-      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: kind === 'soft' ? colors.subtle : 'transparent' }]}>
+    <Tap testID={testID} accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} haptic style={[{ minHeight: h, borderRadius: radius.pill }, flex && { flex: 1 }, !disabled && shadow]}>
+      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.pill, overflow: 'hidden', backgroundColor: disabled ? (kind === 'ghost' ? 'transparent' : colors.subtle) : kind === 'soft' ? colors.subtle : 'transparent' }]}>
         {g && <LinearGradient colors={g} style={StyleSheet.absoluteFill} />}
       </View>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14 }}>
+      <View style={{ flexGrow: 1, minHeight: h, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 6 }}>
         {icon && <Icon name={icon} size={20} color={textColor} />}
-        <Txt variant={size === 'large' ? 'button' : 'buttonSmall'} color={textColor} numberOfLines={1}>
+        <Txt variant={size === 'large' ? 'button' : 'buttonSmall'} color={textColor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {label}
         </Txt>
       </View>

@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -34,6 +34,7 @@ export function ChoiceGroup<T extends string>({ options, value, onChange, fill =
     setBoxes((b) => (b[v]?.x === lx && b[v]?.w === width ? b : { ...b, [v]: { x: lx, w: width } }));
   };
   return (
+    <Row scroll={fill === false}>
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 8 }}>
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, overflow: 'hidden' }, ind]}>
         <LinearGradient colors={[colors.brandHi, colors.brand]} style={StyleSheet.absoluteFill} />
@@ -47,15 +48,26 @@ export function ChoiceGroup<T extends string>({ options, value, onChange, fill =
             accessibilityState={{ selected: on }}
             onLayout={onLayout(o.value)}
             onPress={() => onChange(o.value)}
-            style={[{ height: 40, borderRadius: radius.pill, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: colors.hairline }, fill === 'grow' ? { flexGrow: 1, paddingHorizontal: 14 } : fill && { flex: 1 }]}
+            style={[{ minHeight: 40, paddingVertical: 6, borderRadius: radius.pill, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: colors.hairline }, fill === 'grow' ? { flexGrow: 1, paddingHorizontal: 14 } : fill && { flex: 1 }]}
           >
-            <Txt variant="label" color={on ? 'textOnDark' : 'textPrimary'} numberOfLines={1}>
+            <Txt variant="label" color={on ? 'textOnDark' : 'textPrimary'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {o.label}
             </Txt>
           </Pressable>
         );
       })}
     </View>
+    </Row>
+  );
+}
+
+/** Chips that hug their labels scroll sideways when large text makes them wider than the screen. */
+function Row({ scroll, children }: { scroll: boolean; children: ReactNode }) {
+  if (!scroll) return <>{children}</>;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
+      {children}
+    </ScrollView>
   );
 }
 
@@ -72,15 +84,15 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   }, [i, seg, x]);
   const ind = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View accessibilityRole="tablist" onLayout={(e) => setWid(e.nativeEvent.layout.width - 8)} style={{ flexDirection: 'row', backgroundColor: colors.subtle, borderRadius: radius.pill, padding: 4, height: 48 }}>
+    <View accessibilityRole="tablist" onLayout={(e) => setWid(e.nativeEvent.layout.width - 8)} style={{ flexDirection: 'row', backgroundColor: colors.subtle, borderRadius: radius.pill, padding: 4, minHeight: 48 }}>
       {wid > 0 && (
         <Animated.View style={[{ position: 'absolute', top: 4, left: 4, bottom: 4, width: seg, borderRadius: radius.pill, overflow: 'hidden' }, ind]}>
           <LinearGradient colors={[colors.brandHi, colors.brand]} style={StyleSheet.absoluteFill} />
         </Animated.View>
       )}
       {options.map((o) => (
-        <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: o.value === value }} onPress={() => onChange(o.value)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt variant="label" color={o.value === value ? 'textOnDark' : 'textSecondary'}>
+        <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: o.value === value }} onPress={() => onChange(o.value)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 8 }}>
+          <Txt variant="label" color={o.value === value ? 'textOnDark' : 'textSecondary'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
             {o.label}
           </Txt>
         </Pressable>

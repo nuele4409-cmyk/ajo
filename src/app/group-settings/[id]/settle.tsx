@@ -58,7 +58,7 @@ function SettleRow({ line, dir, money }: { line: SettleLine; dir: 'in' | 'out'; 
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="label" numberOfLines={1}>{displayName(line.member)}</Txt>
-        <Txt variant="caption" color="textSecondary" numberOfLines={1}>{sub}</Txt>
+        <Txt variant="caption" color="textSecondary" numberOfLines={2}>{sub}</Txt>
       </View>
       <Txt variant="label" color="textBrand">{money(line.amount)}</Txt>
     </View>

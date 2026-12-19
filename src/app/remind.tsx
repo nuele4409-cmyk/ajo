@@ -81,7 +81,7 @@ export default function SendReminder() {
                   accessibilityState={{ checked: on, disabled: done }}
                   accessibilityLabel={`${o.member.name}${done ? ', sent' : ''}`}
                   onPress={() => toggle(o.member.id)}
-                  style={{ height: 40, borderRadius: radius.pill, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: done ? colors.brandTint : on ? colors.brand : 'transparent', borderWidth: on || done ? 0 : 1, borderColor: colors.hairline }}
+                  style={{ minHeight: 40, paddingVertical: 6, borderRadius: radius.pill, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: done ? colors.brandTint : on ? colors.brand : 'transparent', borderWidth: on || done ? 0 : 1, borderColor: colors.hairline }}
                 >
                   {done && <Icon name="check" size={16} color="textBrand" bg="brandTint" />}
                   <Txt variant="label" color={done ? 'textBrand' : on ? 'textOnDark' : 'textPrimary'}>{o.member.name}</Txt>

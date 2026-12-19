@@ -78,7 +78,7 @@ function AlertRow({ a, fresh }: { a: Alert; fresh: boolean }) {
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="label" color={fresh ? 'textPrimary' : 'textSecondary'} numberOfLines={1}>{a.title}</Txt>
-        <Txt variant="caption" color="textSecondary" numberOfLines={1}>{a.body}</Txt>
+        <Txt variant="caption" color="textSecondary" numberOfLines={2}>{a.body}</Txt>
       </View>
       <Txt variant="caption" color={fresh ? 'textBrand' : 'textTertiary'}>{timeLabel(a)}</Txt>
     </Tap>

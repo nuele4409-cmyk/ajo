@@ -84,7 +84,7 @@ function GroupCard({ g }: { g: Group }) {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="calendar" size={16} color="textSecondary" />
-          <Txt variant="caption" color="textSecondary" numberOfLines={1} style={{ flex: 1 }}>{next}</Txt>
+          <Txt variant="caption" color="textSecondary" numberOfLines={2} style={{ flex: 1 }}>{next}</Txt>
         </View>
       </Card>
     </Tap>
